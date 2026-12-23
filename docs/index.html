@@ -572,15 +572,6 @@
   }
   .steps code { font-size: 14px; color: var(--ink); }
 
-  .footnote {
-    margin: 24px 0 0;
-    font-size: 14px;
-    line-height: 22px;
-    color: var(--ink-3);
-  }
-  .footnote code { font-size: 13px; color: var(--ink-2); }
-  .footnote strong { color: var(--ink-2); }
-
   .keys-table td:first-child {
     width: 48%;
     padding-right: 16px;
@@ -760,7 +751,7 @@
       <section class="hero" aria-labelledby="hero-title">
         <div>
           <h1 id="hero-title">Clipboard history that survives a restart</h1>
-          <p class="lede">A 0.56&nbsp;MB replacement for Win+V on Windows&nbsp;11. Search forgives typos, duplicates never pile up, and it uses no CPU while it waits.</p>
+          <p class="lede">A 0.56&nbsp;MB replacement for Win+V on Windows&nbsp;11. Instant search, zero duplicates, and 0% CPU while idle.</p>
 
           <div class="actions">
             <a class="btn-primary" href="https://github.com/ZahinArman/BetterClipboard/releases/download/v1.0.0/BetterClipboard.exe">
@@ -769,7 +760,7 @@
             </a>
             <a class="btn-secondary" href="https://github.com/ZahinArman/BetterClipboard/releases/tag/v1.0.0">Release notes</a>
           </div>
-          <p class="meta-line">0.56 MB · Windows 11 · One file, no installer · MIT</p>
+          <p class="meta-line">0.56 MB · Windows 11 · MIT</p>
 
           <div class="shortcut">
             <span class="keycap">
@@ -778,7 +769,7 @@
             </span>
             <span>+</span>
             <span class="keycap">V</span>
-            <span class="then">opens it where you type</span>
+            <span class="then">opens where you type</span>
           </div>
         </div>
 
@@ -805,24 +796,24 @@
             <h2 id="features-title">Built to fix the Windows panel</h2>
             <ul class="feature-list">
               <li>
-                <strong>Keeps your history through restarts</strong>
-                Every copy is saved to disk the moment you make it, so a crash or power cut loses at most the copy being saved.
+                <strong>Survives restarts</strong>
+                Saved to disk on every copy.
               </li>
               <li>
-                <strong>Shows each thing once</strong>
-                Copy the same text again and it moves to the top instead of appearing twice.
+                <strong>No duplicates</strong>
+                Copying the same text again moves it to the top.
               </li>
               <li>
-                <strong>Saves text, formatted text, screenshots and files</strong>
-                Files are remembered by their location, so they take no extra disk space.
+                <strong>Text, screenshots and files</strong>
+                Keeps formatting. Files are stored by path, taking no extra disk space.
               </li>
               <li>
-                <strong>Finds clips as fast as you type</strong>
-                Typos and skipped letters are forgiven, and a tag at the start narrows results to one kind.
+                <strong>Instant, typo-tolerant search</strong>
+                Matches across 100,000 clips in milliseconds, with <code>/image</code>, <code>/file</code>, <code>/text</code> and <code>/pinned</code> filters.
               </li>
               <li>
                 <strong>Skips passwords</strong>
-                Copies that apps mark as private, including from password managers and incognito windows, are never saved.
+                Ignores private copies from password managers and incognito windows.
               </li>
             </ul>
           </div>
@@ -851,34 +842,34 @@
         <div class="spec-layout">
           <div>
             <h2 id="footprint-title">How light it is</h2>
-            <p class="spec-note">Written in Rust directly on Win32, Direct2D, DirectWrite and WIC, with no web view and no UI framework. Measured on the release build.</p>
+            <p class="spec-note">Written in Rust directly on Win32, Direct2D, DirectWrite and WIC. No web view, no UI framework.</p>
           </div>
 
           <table class="spec-table">
             <tbody>
               <tr>
                 <th scope="row">Download</th>
-                <td>0.56 MB, one file, no installer</td>
+                <td>0.56 MB · single .exe</td>
               </tr>
               <tr>
-                <th scope="row">CPU while waiting</th>
-                <td>0%, waking only when you copy or press the shortcut</td>
+                <th scope="row">Idle CPU</th>
+                <td>0%</td>
               </tr>
               <tr>
-                <th scope="row">Memory while waiting</th>
-                <td>about 0.1 MB in use, under 5 MB reserved</td>
+                <th scope="row">Idle memory</th>
+                <td>~0.1 MB in use (&lt; 5 MB reserved)</td>
               </tr>
               <tr>
-                <th scope="row">Opening the panel</th>
-                <td>9 to 14 ms</td>
+                <th scope="row">Open panel</th>
+                <td>9–14 ms</td>
               </tr>
               <tr>
-                <th scope="row">Search with 100,000 clips</th>
-                <td>1 to 8 ms per key press</td>
+                <th scope="row">Search (100,000 clips)</th>
+                <td>1–8 ms</td>
               </tr>
               <tr>
-                <th scope="row">Starting with Windows</th>
-                <td>about 15 ms until it is ready</td>
+                <th scope="row">Startup</th>
+                <td>~15 ms</td>
               </tr>
             </tbody>
           </table>
@@ -891,21 +882,15 @@
             <h2 id="install-title">Install</h2>
             <ol class="steps">
               <li>
-                Download <code>BetterClipboard.exe</code> and run it. Windows may say the publisher is unknown because the app is not signed yet. Click <strong>More info</strong>, then <strong>Run anyway</strong>.
+                Run <code>BetterClipboard.exe</code>. Unsigned build — click <strong>More info</strong>, then <strong>Run anyway</strong> if SmartScreen prompts.
               </li>
               <li>
-                Under <strong>Save history in</strong>, pick where your clips are kept. The default is a private folder in your user account. If the folder already holds a history, it carries on from there.
+                Pick your history folder (<strong>Save history in</strong>) and keep <strong>Open with Win+V</strong> ticked to replace the Windows panel (restarts the taskbar once; untick for <kbd class="inline">Win</kbd> <kbd class="inline">Alt</kbd> <kbd class="inline">V</kbd>).
               </li>
               <li>
-                Leave <strong>Open with Win+V</strong> ticked to replace the Windows panel. This turns off the built-in clipboard history, which may empty it. It also restarts the taskbar once, so save anything open in File Explorer first. Untick it to keep the Windows panel and use <kbd class="inline">Win</kbd> <kbd class="inline">Alt</kbd> <kbd class="inline">V</kbd> instead.
-              </li>
-              <li>
-                Click <strong>Finish setup</strong>.
+                Click <strong>Finish setup</strong>. Uninstall anytime from <strong>Settings &gt; Apps</strong> to restore the Windows clipboard.
               </li>
             </ol>
-            <p class="footnote">
-              BetterClipboard copies itself to <code>%LOCALAPPDATA%\Programs\BetterClipboard</code>, starts when you sign in unless you untick <strong>Start with Windows</strong>, and appears in <strong>Settings &gt; Apps</strong> so you can uninstall it there. Uninstalling turns the Windows clipboard history back on and asks whether to keep your saved clips.
-            </p>
           </div>
 
           <div id="keys">
@@ -914,23 +899,15 @@
               <tbody>
                 <tr>
                   <td><kbd class="inline">Win</kbd> <kbd class="inline">V</kbd></td>
-                  <td>Open the panel</td>
+                  <td>Open panel</td>
                 </tr>
                 <tr>
-                  <td>Type</td>
-                  <td>Search</td>
-                </tr>
-                <tr>
-                  <td><kbd class="inline">Enter</kbd> or click</td>
-                  <td>Paste</td>
-                </tr>
-                <tr>
-                  <td><kbd class="inline">Shift</kbd> <kbd class="inline">Enter</kbd> or <kbd class="inline">Shift</kbd> click</td>
-                  <td>Paste without formatting</td>
+                  <td><kbd class="inline">Enter</kbd> / <kbd class="inline">Shift</kbd> <kbd class="inline">Enter</kbd></td>
+                  <td>Paste / paste plain text</td>
                 </tr>
                 <tr>
                   <td><kbd class="inline">Tab</kbd></td>
-                  <td>Show or hide the preview</td>
+                  <td>Toggle preview</td>
                 </tr>
                 <tr>
                   <td><kbd class="inline">Ctrl</kbd> <kbd class="inline">P</kbd></td>
@@ -938,19 +915,12 @@
                 </tr>
                 <tr>
                   <td><kbd class="inline">Ctrl</kbd> <kbd class="inline">D</kbd></td>
-                  <td>Delete</td>
-                </tr>
-                <tr>
-                  <td><kbd class="inline">Esc</kbd></td>
-                  <td>Close</td>
+                  <td>Delete clip</td>
                 </tr>
               </tbody>
             </table>
             <p class="filter-note">
-              Start a search with <code>/image</code>, <code>/file</code>, <code>/text</code> or <code>/pinned</code> to see only that kind, for example <code>/pinned git</code>. Typing plain <code>image</code> shows screenshots first, then text that contains the word.
-            </p>
-            <p class="filter-note">
-              The tray icon has <strong>Pause saving</strong>, <strong>Clear everything…</strong> (pins are kept) and <strong>Move history folder…</strong>.
+              Filter with <code>/image</code>, <code>/file</code>, <code>/text</code> or <code>/pinned</code>. Pause, clear or move history from the tray icon.
             </p>
           </div>
         </div>
@@ -961,11 +931,9 @@
           <div>
             <h2 id="notes-title">Good to know</h2>
             <ul class="caveats">
-              <li><strong>Admin windows:</strong> Windows does not let a normal app paste into a window running as administrator. The clip is still put on the clipboard, so press <kbd class="inline">Ctrl</kbd> <kbd class="inline">V</kbd>.</li>
-              <li><strong>Limits:</strong> a single copy over 64 MB is skipped. Unpinned screenshots are capped at 1 GB in total, and the oldest go first. Text is kept until you delete it.</li>
-              <li><strong>Not encrypted:</strong> anyone who can open your history folder can read it. Setup warns you if the folder is synced to the cloud, on a network or USB drive, or readable by other people on the PC.</li>
-              <li><strong>Screen readers:</strong> the search box works, the list does not yet.</li>
-              <li><strong>Win+Shift+V:</strong> turned off as well while BetterClipboard has Win+V.</li>
+              <li><strong>Admin windows:</strong> Windows blocks auto-paste into elevated apps — the clip is still copied, so press <kbd class="inline">Ctrl</kbd> <kbd class="inline">V</kbd>.</li>
+              <li><strong>Limits:</strong> Skips copies over 64 MB; caps unpinned screenshots at 1 GB (oldest removed first).</li>
+              <li><strong>Local &amp; unencrypted:</strong> Clips live in your chosen folder. Setup warns if a folder is cloud-synced or shared.</li>
             </ul>
           </div>
 
@@ -977,7 +945,7 @@
                 <button class="copy-btn" id="copy-hash" type="button">Copy</button>
               </div>
               <p class="hash" id="hash-value">6AD5CBF2939BB04AD8733E37C5EF47E8E8583BAA89EEFE5AA19861279F3C05E5</p>
-              <p class="verify-cmd">Check it in PowerShell with <code>Get-FileHash .\BetterClipboard.exe</code></p>
+              <p class="verify-cmd">PowerShell: <code>Get-FileHash .\BetterClipboard.exe</code></p>
             </div>
           </div>
         </div>
