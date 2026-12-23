@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BetterClipboard — Clipboard history for Windows 11</title>
+<meta name="description" content="A 0.56 MB native Rust replacement for Win+V on Windows 11. Survives restarts, deduplicates copies, forgives typos, and uses 0% CPU while idle.">
+<meta property="og:title" content="BetterClipboard — Clipboard history for Windows 11">
+<meta property="og:description" content="A 0.56 MB native Rust replacement for Win+V on Windows 11. Survives restarts, forgives typos, and uses 0% CPU while idle.">
+<meta property="og:image" content="https://zahinarman.github.io/BetterClipboard/media/banner-dark.png">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script>
+  (function () {
+    var saved = localStorage.getItem("bc-theme");
+    var dark = saved ? saved === "dark" : !window.matchMedia("(prefers-color-scheme: light)").matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  })();
+</script>
+<style>
+  :root {
+    --ground: #121212;
+    --surface: #1b1b1b;
+    --surface-2: #242424;
+    --ink: #f3f3f3;
+    --ink-2: #b4b4b4;
+    --ink-3: #8a8a8a;
+    --rule: rgba(255, 255, 255, 0.09);
+    --rule-strong: rgba(255, 255, 255, 0.16);
+    --accent: #ec968e;
+    --accent-hover: #f3aaa3;
+    --accent-ink: #1a0908;
+    --key: #232323;
+    --key-edge: #0b0b0b;
+    --key-line: #383838;
+    --shadow-panel: 0 2px 6px rgba(0, 0, 0, 0.35), 0 24px 56px rgba(0, 0, 0, 0.52);
+    --shadow-crop: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.32);
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+    --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+
+  [data-theme="light"] {
+    --ground: #f3f3f1;
+    --surface: #ffffff;
+    --surface-2: #eaeae7;
+    --ink: #181818;
+    --ink-2: #4b4b4b;
+    --ink-3: #686868;
+    --rule: rgba(0, 0, 0, 0.09);
+    --rule-strong: rgba(0, 0, 0, 0.16);
+    --accent: #bb2d2d;
+    --accent-hover: #a12525;
+    --accent-ink: #ffffff;
+    --key: #fbfbfb;
+    --key-edge: #c4c4c2;
+    --key-line: #d6d6d4;
+    --shadow-panel: 0 2px 6px rgba(0, 0, 0, 0.08), 0 24px 52px rgba(0, 0, 0, 0.14);
+    --shadow-crop: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08);
+    color-scheme: light;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--rule-strong);
+  }
+  a:hover { text-decoration-color: var(--ink); }
+
+  code, kbd {
+    font-family: var(--mono);
+  }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--ground);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .nav {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  .brand-mark {
+    width: 20px;
+    height: 20px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .ver {
+    margin-left: 4px;
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    transition: color 140ms var(--ease);
+  }
+  .nav-links a:hover { color: var(--ink); }
+
+  .theme-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 32px;
+    min-width: 32px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--rule-strong);
+    background: var(--surface);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+  .theme-btn:hover { color: var(--ink); border-color: var(--ink-3); }
+
+  svg.icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 80px 0;
+    display: grid;
+    grid-template-columns: minmax(0, 456px) minmax(0, 1fr);
+    gap: 48px;
+    align-items: center;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(36px, 4.2vw, 48px);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .lede {
+    margin: 20px 0 0;
+    font-size: 17px;
+    line-height: 28px;
+    color: var(--ink-2);
+    max-width: 40ch;
+    text-wrap: pretty;
+  }
+
+  .actions {
+    margin-top: 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    font-size: 15px;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 140ms var(--ease);
+  }
+  .btn-primary:active,
+  .btn-secondary:active { transform: translateY(1px); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-primary svg.icon { stroke-width: 1.75; }
+
+  .btn-secondary {
+    border: 1px solid var(--rule-strong);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .btn-secondary:hover { border-color: var(--ink-3); background: var(--surface-2); }
+
+  .meta-line {
+    margin: 12px 0 0;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shortcut {
+    margin-top: 40px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+
+  .keycap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 36px;
+    min-width: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    background: var(--key);
+    border: 1px solid var(--key-line);
+    box-shadow: 0 2px 0 var(--key-edge);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .keycap svg { width: 12px; height: 12px; fill: currentColor; }
+  .shortcut .then { margin-left: 4px; }
+
+  /* Interactive panel stage */
+  .stage {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .panel-frame {
+    width: 100%;
+    max-width: 620px;
+    aspect-ratio: 700 / 456;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  /* The window has no fill of its own: the screenshot is the surface. */
+  .panel-window {
+    position: relative;
+    height: 100%;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-panel), 0 0 0 1px var(--rule);
+    container-type: inline-size;
+  }
+
+  .panel-window.wide { width: 100%; }
+  .panel-window.narrow { width: 51.43%; }
+
+  .panel-window img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left top;
+  }
+
+  /* Search text sits over the native edit box at the app's own 15px, scaled with the window. */
+  .panel-typed,
+  .proof-typed {
+    position: absolute;
+    line-height: 1.467;
+    color: var(--ink);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+  }
+  .panel-typed { top: 3.72%; left: 6.28%; font-size: 2.143cqw; }
+  .panel-window.narrow .panel-typed { left: 12.2%; font-size: 4.167cqw; }
+  .panel-typed.placeholder { color: var(--ink-3); }
+  .panel-typed:not(.placeholder)::after,
+  .proof-typed::after {
+    content: "";
+    display: inline-block;
+    width: 1px;
+    height: 1.133em;
+    margin-left: 1px;
+    vertical-align: -0.2em;
+    background: var(--ink);
+  }
+
+  .stage-controls {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+  }
+
+  .seg-btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 140ms var(--ease), color 140ms var(--ease);
+  }
+  .seg-btn:hover { color: var(--ink); }
+  .seg-btn[aria-pressed="true"] {
+    background: var(--surface-2);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--rule);
+  }
+  .seg-btn code { font-size: 12px; }
+
+  /* Sections */
+  section.band {
+    padding: 80px 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  h2 {
+    margin: 0 0 24px;
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 36px;
+  }
+
+  /* What it does + search proof */
+  .split-feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+  }
+
+  .feature-list,
+  .caveats {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .feature-list li,
+  .caveats li {
+    padding: 16px 0;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-2);
+    font-size: 15px;
+    line-height: 24px;
+  }
+  .feature-list li:last-child,
+  .caveats li:last-child { border-bottom: 1px solid var(--rule); }
+  .feature-list strong {
+    display: block;
+    margin-bottom: 4px;
+  }
+  .feature-list strong,
+  .caveats strong,
+  .steps strong,
+  .filter-note strong,
+  .footnote strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .proof-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding-top: 60px;
+  }
+
+  .proof-card { margin: 0; }
+
+  .proof-crop {
+    position: relative;
+    aspect-ratio: 360 / 146;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-crop), 0 0 0 1px var(--rule);
+    container-type: inline-size;
+  }
+
+  .proof-crop img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .proof-crop.from-wide img {
+    width: 194.44%;
+    max-width: none;
+  }
+
+  .proof-typed { top: 11.64%; left: 12.2%; font-size: 4.167cqw; }
+
+  .proof-card figcaption {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--ink-2);
+  }
+  .proof-card figcaption code {
+    color: var(--ink);
+    font-size: 13px;
+  }
+
+  /* Footprint table */
+  .spec-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+  }
+
+  .spec-note {
+    margin: 0;
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--ink-2);
+  }
+
+  .spec-table,
+  .keys-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .spec-table th,
+  .spec-table td,
+  .keys-table td {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: baseline;
+    font-size: 15px;
+    line-height: 24px;
+  }
+  .spec-table tr:first-child > *,
+  .keys-table tr:first-child > * { border-top: 1px solid var(--rule); }
+  .spec-table th {
+    width: 44%;
+    padding-right: 24px;
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  .spec-table td { color: var(--ink); }
+
+  /* Install + Keys two-column */
+  .two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+  }
+
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: step;
+  }
+
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 0 0 20px 36px;
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--ink-2);
+  }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .steps code { font-size: 14px; color: var(--ink); }
+
+  .footnote {
+    margin: 24px 0 0;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--ink-3);
+  }
+  .footnote code { font-size: 13px; color: var(--ink-2); }
+  .footnote strong { color: var(--ink-2); }
+
+  .keys-table td:first-child {
+    width: 48%;
+    padding-right: 16px;
+    white-space: nowrap;
+  }
+  .keys-table td:last-child { color: var(--ink-2); }
+
+  kbd.inline {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--key);
+    border: 1px solid var(--key-line);
+    box-shadow: 0 2px 0 var(--key-edge);
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--ink);
+    vertical-align: 1px;
+  }
+
+  .filter-note {
+    margin: 20px 0 0;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--ink-2);
+  }
+  .filter-note + .filter-note { margin-top: 12px; }
+  .filter-note code {
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--surface-2);
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+
+  /* Good to know + Checksum */
+  .checksum-box {
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+  }
+
+  .checksum-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .checksum-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .copy-btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--rule-strong);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 140ms var(--ease);
+  }
+  .copy-btn:hover { border-color: var(--ink-3); }
+
+  .hash {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--ground);
+    border: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--ink);
+    word-break: break-all;
+  }
+
+  .verify-cmd {
+    margin: 12px 0 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--ink-3);
+  }
+  .verify-cmd code { color: var(--ink-2); font-size: 13px; }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--rule);
+    padding: 32px 0 48px;
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .foot-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+  .foot-links a { color: var(--ink-2); }
+
+  /* Responsive */
+  @media (max-width: 920px) {
+    .hero,
+    .split-feature,
+    .spec-layout,
+    .two-col {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+    }
+    .hero { padding: 48px 0 64px; }
+    section.band { padding: 64px 0; }
+    .panel-frame { max-width: 700px; }
+    .proof-stack { padding-top: 0; }
+  }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 0 20px; }
+    .nav { gap: 16px; }
+    .nav-links { gap: 16px; }
+    .nav-links a:not(.keep-mobile) { display: none; }
+    #theme-label { display: none; }
+    .theme-btn { padding: 0; }
+
+    .actions { flex-direction: column; align-items: stretch; }
+
+    /* On a phone the panel is shown at its own proportions, so its text stays readable. */
+    .stage-controls { order: -1; }
+    .panel-frame { aspect-ratio: auto; }
+    .panel-window,
+    .panel-window.narrow { width: 100%; height: auto; }
+    .panel-window img { height: auto; }
+
+    section.band { padding: 56px 0; }
+    .keys-table td:first-child { white-space: normal; }
+    .checksum-box { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#">
+        <img class="brand-mark" src="favicon.svg" alt="" width="20" height="20">
+        <span>BetterClipboard</span>
+        <span class="ver">v1.0.0</span>
+      </a>
+      <nav class="nav-links" aria-label="Page sections">
+        <a href="#footprint">Footprint</a>
+        <a href="#install">Install</a>
+        <a href="#keys">Keys</a>
+        <a class="keep-mobile" href="https://github.com/ZahinArman/BetterClipboard">GitHub</a>
+        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Switch color theme">
+          <svg class="icon" id="theme-icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span id="theme-label">Light</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <section class="hero" aria-labelledby="hero-title">
+        <div>
+          <h1 id="hero-title">Clipboard history that survives a restart</h1>
+          <p class="lede">A 0.56&nbsp;MB replacement for Win+V on Windows&nbsp;11. Search forgives typos, duplicates never pile up, and it uses no CPU while it waits.</p>
+
+          <div class="actions">
+            <a class="btn-primary" href="https://github.com/ZahinArman/BetterClipboard/releases/download/v1.0.0/BetterClipboard.exe">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>
+              Download BetterClipboard.exe
+            </a>
+            <a class="btn-secondary" href="https://github.com/ZahinArman/BetterClipboard/releases/tag/v1.0.0">Release notes</a>
+          </div>
+          <p class="meta-line">0.56 MB · Windows 11 · One file, no installer · MIT</p>
+
+          <div class="shortcut">
+            <span class="keycap">
+              <svg viewBox="0 0 14 14" aria-hidden="true"><rect x="0" y="0" width="6.5" height="6.5"/><rect x="7.5" y="0" width="6.5" height="6.5"/><rect x="0" y="7.5" width="6.5" height="6.5"/><rect x="7.5" y="7.5" width="6.5" height="6.5"/></svg>
+              Win
+            </span>
+            <span>+</span>
+            <span class="keycap">V</span>
+            <span class="then">opens it where you type</span>
+          </div>
+        </div>
+
+        <div class="stage">
+          <div class="panel-frame">
+            <div class="panel-window wide" id="hero-panel">
+              <img id="hero-img" src="media/src/panel-preview-dark.png" alt="BetterClipboard panel showing pinned items, recent clips, and a screenshot preview">
+              <span class="panel-typed placeholder" id="hero-typed">Search</span>
+            </div>
+          </div>
+
+          <div class="stage-controls" role="group" aria-label="Panel views">
+            <button class="seg-btn" type="button" data-mode="preview" aria-pressed="true">Preview</button>
+            <button class="seg-btn" type="button" data-mode="list" aria-pressed="false">List</button>
+            <button class="seg-btn" type="button" data-mode="typo" aria-pressed="false"><code>githbu</code></button>
+            <button class="seg-btn" type="button" data-mode="image" aria-pressed="false"><code>/image</code></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="features" aria-labelledby="features-title">
+        <div class="split-feature">
+          <div>
+            <h2 id="features-title">Built to fix the Windows panel</h2>
+            <ul class="feature-list">
+              <li>
+                <strong>Keeps your history through restarts</strong>
+                Every copy is saved to disk the moment you make it, so a crash or power cut loses at most the copy being saved.
+              </li>
+              <li>
+                <strong>Shows each thing once</strong>
+                Copy the same text again and it moves to the top instead of appearing twice.
+              </li>
+              <li>
+                <strong>Saves text, formatted text, screenshots and files</strong>
+                Files are remembered by their location, so they take no extra disk space.
+              </li>
+              <li>
+                <strong>Finds clips as fast as you type</strong>
+                Typos and skipped letters are forgiven, and a tag at the start narrows results to one kind.
+              </li>
+              <li>
+                <strong>Skips passwords</strong>
+                Copies that apps mark as private, including from password managers and incognito windows, are never saved.
+              </li>
+            </ul>
+          </div>
+
+          <div class="proof-stack">
+            <figure class="proof-card">
+              <div class="proof-crop">
+                <img data-theme-img="typo" src="media/src/panel-typo-dark.png" alt="Typing githbu matches https://github.com/rust-lang/rust/issues/71331">
+                <span class="proof-typed">githbu</span>
+              </div>
+              <figcaption><code>githbu</code> still finds the GitHub link</figcaption>
+            </figure>
+
+            <figure class="proof-card">
+              <div class="proof-crop from-wide">
+                <img data-theme-img="image" src="media/src/panel-image-dark.png" alt="Typing /image filters the list to screenshots only">
+                <span class="proof-typed">/image</span>
+              </div>
+              <figcaption><code>/image</code> shows only screenshots</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="footprint" aria-labelledby="footprint-title">
+        <div class="spec-layout">
+          <div>
+            <h2 id="footprint-title">How light it is</h2>
+            <p class="spec-note">Written in Rust directly on Win32, Direct2D, DirectWrite and WIC, with no web view and no UI framework. Measured on the release build.</p>
+          </div>
+
+          <table class="spec-table">
+            <tbody>
+              <tr>
+                <th scope="row">Download</th>
+                <td>0.56 MB, one file, no installer</td>
+              </tr>
+              <tr>
+                <th scope="row">CPU while waiting</th>
+                <td>0%, waking only when you copy or press the shortcut</td>
+              </tr>
+              <tr>
+                <th scope="row">Memory while waiting</th>
+                <td>about 0.1 MB in use, under 5 MB reserved</td>
+              </tr>
+              <tr>
+                <th scope="row">Opening the panel</th>
+                <td>9 to 14 ms</td>
+              </tr>
+              <tr>
+                <th scope="row">Search with 100,000 clips</th>
+                <td>1 to 8 ms per key press</td>
+              </tr>
+              <tr>
+                <th scope="row">Starting with Windows</th>
+                <td>about 15 ms until it is ready</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="band" id="install" aria-labelledby="install-title">
+        <div class="two-col">
+          <div>
+            <h2 id="install-title">Install</h2>
+            <ol class="steps">
+              <li>
+                Download <code>BetterClipboard.exe</code> and run it. Windows may say the publisher is unknown because the app is not signed yet. Click <strong>More info</strong>, then <strong>Run anyway</strong>.
+              </li>
+              <li>
+                Under <strong>Save history in</strong>, pick where your clips are kept. The default is a private folder in your user account. If the folder already holds a history, it carries on from there.
+              </li>
+              <li>
+                Leave <strong>Open with Win+V</strong> ticked to replace the Windows panel. This turns off the built-in clipboard history, which may empty it. It also restarts the taskbar once, so save anything open in File Explorer first. Untick it to keep the Windows panel and use <kbd class="inline">Win</kbd> <kbd class="inline">Alt</kbd> <kbd class="inline">V</kbd> instead.
+              </li>
+              <li>
+                Click <strong>Finish setup</strong>.
+              </li>
+            </ol>
+            <p class="footnote">
+              BetterClipboard copies itself to <code>%LOCALAPPDATA%\Programs\BetterClipboard</code>, starts when you sign in unless you untick <strong>Start with Windows</strong>, and appears in <strong>Settings &gt; Apps</strong> so you can uninstall it there. Uninstalling turns the Windows clipboard history back on and asks whether to keep your saved clips.
+            </p>
+          </div>
+
+          <div id="keys">
+            <h2>Keys</h2>
+            <table class="keys-table">
+              <tbody>
+                <tr>
+                  <td><kbd class="inline">Win</kbd> <kbd class="inline">V</kbd></td>
+                  <td>Open the panel</td>
+                </tr>
+                <tr>
+                  <td>Type</td>
+                  <td>Search</td>
+                </tr>
+                <tr>
+                  <td><kbd class="inline">Enter</kbd> or click</td>
+                  <td>Paste</td>
+                </tr>
+                <tr>
+                  <td><kbd class="inline">Shift</kbd> <kbd class="inline">Enter</kbd> or <kbd class="inline">Shift</kbd> click</td>
+                  <td>Paste without formatting</td>
+                </tr>
+                <tr>
+                  <td><kbd class="inline">Tab</kbd></td>
+                  <td>Show or hide the preview</td>
+                </tr>
+                <tr>
+                  <td><kbd class="inline">Ctrl</kbd> <kbd class="inline">P</kbd></td>
+                  <td>Pin or unpin</td>
+                </tr>
+                <tr>
+                  <td><kbd class="inline">Ctrl</kbd> <kbd class="inline">D</kbd></td>
+                  <td>Delete</td>
+                </tr>
+                <tr>
+                  <td><kbd class="inline">Esc</kbd></td>
+                  <td>Close</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="filter-note">
+              Start a search with <code>/image</code>, <code>/file</code>, <code>/text</code> or <code>/pinned</code> to see only that kind, for example <code>/pinned git</code>. Typing plain <code>image</code> shows screenshots first, then text that contains the word.
+            </p>
+            <p class="filter-note">
+              The tray icon has <strong>Pause saving</strong>, <strong>Clear everything…</strong> (pins are kept) and <strong>Move history folder…</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="notes" aria-labelledby="notes-title">
+        <div class="two-col">
+          <div>
+            <h2 id="notes-title">Good to know</h2>
+            <ul class="caveats">
+              <li><strong>Admin windows:</strong> Windows does not let a normal app paste into a window running as administrator. The clip is still put on the clipboard, so press <kbd class="inline">Ctrl</kbd> <kbd class="inline">V</kbd>.</li>
+              <li><strong>Limits:</strong> a single copy over 64 MB is skipped. Unpinned screenshots are capped at 1 GB in total, and the oldest go first. Text is kept until you delete it.</li>
+              <li><strong>Not encrypted:</strong> anyone who can open your history folder can read it. Setup warns you if the folder is synced to the cloud, on a network or USB drive, or readable by other people on the PC.</li>
+              <li><strong>Screen readers:</strong> the search box works, the list does not yet.</li>
+              <li><strong>Win+Shift+V:</strong> turned off as well while BetterClipboard has Win+V.</li>
+            </ul>
+          </div>
+
+          <div>
+            <h2>Verify download</h2>
+            <div class="checksum-box">
+              <div class="checksum-row">
+                <span class="checksum-label">BetterClipboard.exe · SHA-256</span>
+                <button class="copy-btn" id="copy-hash" type="button">Copy</button>
+              </div>
+              <p class="hash" id="hash-value">6AD5CBF2939BB04AD8733E37C5EF47E8E8583BAA89EEFE5AA19861279F3C05E5</p>
+              <p class="verify-cmd">Check it in PowerShell with <code>Get-FileHash .\BetterClipboard.exe</code></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <span>BetterClipboard · MIT License</span>
+      <div class="foot-links">
+        <a href="https://github.com/ZahinArman/BetterClipboard/releases/download/v1.0.0/BetterClipboard.exe">Download v1.0.0</a>
+        <a href="https://github.com/ZahinArman/BetterClipboard/releases/tag/v1.0.0">Release notes</a>
+        <a href="https://github.com/ZahinArman/BetterClipboard">Source on GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var themeBtn = document.getElementById("theme-toggle");
+    var themeIcon = document.getElementById("theme-icon");
+    var themeLabel = document.getElementById("theme-label");
+    var heroPanel = document.getElementById("hero-panel");
+    var heroImg = document.getElementById("hero-img");
+    var heroTyped = document.getElementById("hero-typed");
+    var modeBtns = Array.prototype.slice.call(document.querySelectorAll(".seg-btn"));
+    var proofImgs = Array.prototype.slice.call(document.querySelectorAll("img[data-theme-img]"));
+
+    var modes = {
+      preview: { shot: "preview", wide: true, text: "Search", placeholder: true, alt: "BetterClipboard panel with a list of clips on the left and a screenshot preview on the right" },
+      list: { shot: "list", wide: false, text: "Search", placeholder: true, alt: "BetterClipboard compact list view without the preview pane" },
+      typo: { shot: "typo", wide: false, text: "githbu", placeholder: false, alt: "BetterClipboard searching githbu and matching a GitHub URL" },
+      image: { shot: "image", wide: true, text: "/image", placeholder: false, alt: "BetterClipboard filtered with /image to show only screenshots" }
+    };
+
+    // Phones start on the compact list, which stays readable at that width.
+    var currentMode = window.matchMedia("(max-width: 600px)").matches ? "list" : "preview";
+
+    function currentTheme() {
+      return root.dataset.theme === "light" ? "light" : "dark";
+    }
+
+    function renderHero() {
+      var theme = currentTheme();
+      var m = modes[currentMode];
+      heroPanel.className = "panel-window " + (m.wide ? "wide" : "narrow");
+      heroImg.src = "media/src/panel-" + m.shot + "-" + theme + ".png";
+      heroImg.alt = m.alt;
+      heroTyped.textContent = m.text;
+      heroTyped.classList.toggle("placeholder", m.placeholder);
+      modeBtns.forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.dataset.mode === currentMode));
+      });
+    }
+
+    function renderTheme() {
+      var theme = currentTheme();
+      var isLight = theme === "light";
+      themeLabel.textContent = isLight ? "Dark" : "Light";
+      themeIcon.innerHTML = isLight
+        ? '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>'
+        : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>';
+      proofImgs.forEach(function (img) {
+        img.src = "media/src/panel-" + img.dataset.themeImg + "-" + theme + ".png";
+      });
+      renderHero();
+    }
+
+    themeBtn.addEventListener("click", function () {
+      var next = currentTheme() === "light" ? "dark" : "light";
+      root.dataset.theme = next;
+      localStorage.setItem("bc-theme", next);
+      renderTheme();
+    });
+
+    modeBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        currentMode = btn.dataset.mode;
+        renderHero();
+      });
+    });
+
+    var copyBtn = document.getElementById("copy-hash");
+    var hashValue = document.getElementById("hash-value").textContent.trim();
+    copyBtn.addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(hashValue).then(function () {
+          copyBtn.textContent = "Copied";
+          setTimeout(function () { copyBtn.textContent = "Copy"; }, 1800);
+        });
+      }
+    });
+
+    renderTheme();
+  })();
+</script>
+</body>
+</html>
