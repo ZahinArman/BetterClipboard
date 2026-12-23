@@ -98,6 +98,15 @@ pub fn take(to: &str) {
         Shot { name: "search-image", typed: "/image", preview: true, ..base },
         Shot { name: "search-none", typed: "zebra", ..base },
         Shot { name: "scale-150", down: 3, scale: 1.5, preview: true, ..base },
+        // At 200% for the release page and README.
+        Shot { name: "release-list-dark", scale: 2.0, ..base },
+        Shot { name: "release-list-light", dark: false, scale: 2.0, ..base },
+        Shot { name: "release-typo-dark", typed: "githbu", scale: 2.0, ..base },
+        Shot { name: "release-typo-light", typed: "githbu", dark: false, scale: 2.0, ..base },
+        Shot { name: "release-preview-dark", preview: true, down: 1, scale: 2.0, ..base },
+        Shot { name: "release-preview-light", preview: true, dark: false, down: 1, scale: 2.0, ..base },
+        Shot { name: "release-image-dark", typed: "/image", preview: true, scale: 2.0, ..base },
+        Shot { name: "release-image-light", typed: "/image", preview: true, dark: false, scale: 2.0, ..base },
     ] {
         let width = if s.preview { Panel::FULL_WIDTH } else { LIST_W };
         let picture = image::blank((width * s.scale) as u32, (HEIGHT * s.scale) as u32).unwrap();

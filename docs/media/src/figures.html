@@ -1,0 +1,190 @@
+<!doctype html>
+<!--
+  Source for the release page and README figures.
+  Rendered by docs/media/render.ps1 with headless Edge at 2x:
+    figures.html?view=banner|search&theme=dark|light
+  The panel pictures are the app's own drawing at 200% (`cargo run -- --shots <folder>`).
+  The search text is laid over them because the search box is a native Windows edit control
+  that the offscreen drawing leaves out.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BetterClipboard figures</title>
+<style>
+  :root {
+    --ground: #121212;
+    --ink: #f3f3f3;
+    --ink-2: #b4b4b4;
+    --ink-3: #8a8a8a;
+    --frame: rgba(255, 255, 255, 0.09);
+    --shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 24px 56px rgba(0, 0, 0, 0.5);
+    --key: #232323;
+    --key-edge: #0b0b0b;
+    --key-line: #383838;
+  }
+  .light {
+    --ground: #e8e8e6;
+    --ink: #1b1b1b;
+    --ink-2: #4d4d4d;
+    --ink-3: #6b6b6b;
+    --frame: rgba(0, 0, 0, 0.1);
+    --shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 24px 56px rgba(0, 0, 0, 0.16);
+    --key: #fbfbfb;
+    --key-edge: #c4c4c2;
+    --key-line: #d6d6d4;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: var(--ground); }
+  body {
+    font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+    color: var(--ink);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .view { display: none; position: relative; overflow: hidden; }
+  .banner .view.banner, .search .view.search { display: block; }
+
+  /* The panel, at its real 1x size, holding the app's 200% picture. */
+  .panel {
+    position: absolute;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: var(--shadow), 0 0 0 1px var(--frame);
+    transform-origin: 0 0;
+  }
+  .panel img { display: block; width: 100%; height: auto; }
+  .typed {
+    position: absolute;
+    left: 44px;
+    top: 17px;
+    font-size: 15px;
+    line-height: 22px;
+    color: var(--ink);
+  }
+  .typed.placeholder { color: var(--ink-3); }
+  .typed::after {
+    content: "";
+    display: inline-block;
+    width: 1px;
+    height: 17px;
+    margin-left: 1px;
+    vertical-align: -3px;
+    background: var(--ink);
+  }
+  .typed.placeholder::after { display: none; }
+
+  /* Banner: 960 x 480. 48 on both sides, 72 top and bottom. */
+  .view.banner { width: 960px; height: 480px; }
+  .copy {
+    position: absolute;
+    left: 48px;
+    top: 72px;
+    width: 316px;
+  }
+  h1 {
+    font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    font-weight: 600;
+    font-size: 40px;
+    line-height: 48px;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .lede {
+    margin-top: 20px;
+    font-size: 17px;
+    line-height: 28px;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .shortcut {
+    position: absolute;
+    left: 48px;
+    bottom: 72px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    color: var(--ink-3);
+  }
+  .key {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    min-width: 40px;
+    padding: 0 12px;
+    justify-content: center;
+    border-radius: 8px;
+    background: var(--key);
+    border: 1px solid var(--key-line);
+    box-shadow: 0 3px 0 var(--key-edge);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .key svg { width: 14px; height: 14px; fill: currentColor; }
+  .plus { color: var(--ink-3); }
+  .shortcut .then { margin-left: 8px; }
+  .view.banner .panel { width: 700px; left: 394px; top: 72px; transform: scale(0.74); }
+
+  /* Search figure: 960 x 284. Two 414 cards with 44 around and between them, 36 top and bottom. */
+  .view.search { width: 960px; height: 284px; }
+  .crop { position: absolute; top: 36px; width: 414px; }
+  .crop .panel { position: relative; width: 360px; height: 146px; transform: scale(1.15); }
+  .crop .panel img { width: 360px; }
+  .crop.image .panel img { width: 700px; max-width: none; }
+  .crop.typo { left: 44px; }
+  .crop.image { left: 502px; }
+  .crop p {
+    position: absolute;
+    top: 192px;
+    font-size: 15px;
+    line-height: 20px;
+    color: var(--ink-2);
+  }
+  code {
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 14px;
+    color: var(--ink);
+  }
+</style>
+</head>
+<body>
+  <section class="view banner">
+    <div class="copy">
+      <h1>Clipboard history that survives a restart</h1>
+      <p class="lede">A 0.56&nbsp;MB replacement for Win+V on Windows&nbsp;11. Search forgives typos, and it uses no CPU while it waits.</p>
+    </div>
+    <div class="shortcut">
+      <span class="key"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="0" y="0" width="6.5" height="6.5"/><rect x="7.5" y="0" width="6.5" height="6.5"/><rect x="0" y="7.5" width="6.5" height="6.5"/><rect x="7.5" y="7.5" width="6.5" height="6.5"/></svg>Win</span>
+      <span class="plus">+</span>
+      <span class="key">V</span>
+      <span class="then">opens it</span>
+    </div>
+    <div class="panel"><img src="panel-preview-dark.png" data-shot="preview" alt=""><span class="typed placeholder">Search</span></div>
+  </section>
+
+  <section class="view search">
+    <div class="crop typo">
+      <div class="panel"><img src="panel-typo-dark.png" data-shot="typo" alt=""><span class="typed">githbu</span></div>
+      <p><code>githbu</code> still finds the GitHub link</p>
+    </div>
+    <div class="crop image">
+      <div class="panel"><img src="panel-image-dark.png" data-shot="image" alt=""><span class="typed">/image</span></div>
+      <p><code>/image</code> shows only screenshots</p>
+    </div>
+  </section>
+
+<script>
+  const q = new URLSearchParams(location.search);
+  const theme = q.get("theme") === "light" ? "light" : "dark";
+  // The theme goes on <html> so the page behind the view takes the same ground colour.
+  document.documentElement.className = theme;
+  document.body.className = q.get("view") === "search" ? "search" : "banner";
+  for (const img of document.querySelectorAll("img[data-shot]")) {
+    img.src = `panel-${img.dataset.shot}-${theme}.png`;
+  }
+</script>
+</body>
+</html>
