@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BetterClipboard — Clipboard history for Windows 11</title>
-<meta name="description" content="A 0.56 MB native Rust replacement for Win+V on Windows 11. Survives restarts, deduplicates copies, forgives typos, and uses 0% CPU while idle.">
-<meta property="og:title" content="BetterClipboard — Clipboard history for Windows 11">
-<meta property="og:description" content="A 0.56 MB native Rust replacement for Win+V on Windows 11. Survives restarts, forgives typos, and uses 0% CPU while idle.">
+<title>BetterClipboard | Clipboard history for Windows 11</title>
+<meta name="description" content="A small replacement for the Win+V clipboard on Windows 11. It keeps what you copy after a restart, shows each thing once, and finds clips even when you mistype.">
+<meta property="og:title" content="BetterClipboard | Clipboard history for Windows 11">
+<meta property="og:description" content="A small replacement for the Win+V clipboard on Windows 11. It keeps what you copy after a restart and finds clips even when you mistype.">
 <meta property="og:image" content="https://zahinarman.github.io/BetterClipboard/media/banner-dark.png">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -778,7 +778,7 @@
         <span class="ver">v1.0.0</span>
       </a>
       <nav class="nav-links" aria-label="Page sections">
-        <a href="#speed">Speed</a>
+        <a href="#speed">Size and speed</a>
         <a href="#install">Install</a>
         <a href="#keys">Shortcuts</a>
         <a href="#faq">FAQ</a>
@@ -796,7 +796,7 @@
       <section class="hero" aria-labelledby="hero-title">
         <div>
           <h1 id="hero-title">Clipboard history that survives a restart</h1>
-          <p class="lede">A tiny replacement for Windows&nbsp;11's Win+V. Find anything you copied in an instant, without duplicates or slowdown.</p>
+          <p class="lede">The clipboard history built into Windows&nbsp;11 forgets everything except pins when you restart, stops at 25 items and fills up with repeats. BetterClipboard replaces it and keeps what you copy until you delete it.</p>
 
           <div class="actions">
             <a class="btn-primary" href="https://github.com/ZahinArman/BetterClipboard/releases/download/v1.0.0/BetterClipboard.exe">
@@ -814,7 +814,7 @@
             </span>
             <span>+</span>
             <span class="keycap">V</span>
-            <span class="then">opens right where you're typing</span>
+            <span class="then">opens it next to your text cursor</span>
           </div>
         </div>
 
@@ -841,24 +841,24 @@
             <h2 id="features-title">What it fixes</h2>
             <ul class="feature-list">
               <li>
-                <strong>Never loses your copies</strong>
-                Everything is saved the moment you copy it, even if your PC restarts.
+                <strong>Keeps your history through restarts</strong>
+                Each clip is saved to disk as soon as you copy it, so it's still there after a restart or a crash.
               </li>
               <li>
-                <strong>No more duplicates</strong>
-                Copy the same thing again and it simply moves back to the top.
+                <strong>Shows each thing once</strong>
+                Copy the same text again and it moves to the top instead of showing up twice.
               </li>
               <li>
-                <strong>Text, screenshots and files</strong>
-                Keeps your formatting, and remembers copied files without taking up extra disk space.
+                <strong>Saves text, screenshots and files</strong>
+                Formatted text keeps its formatting. For files, it saves where they are on your PC, so they don't take up extra space.
               </li>
               <li>
-                <strong>Instant search that forgives typos</strong>
-                Type a rough guess to find old copies fast, or type <code>/image</code> to see only screenshots.
+                <strong>Finds clips even when you mistype</strong>
+                Results show up as you type, and typos or skipped letters still match. Start with <code>/image</code> to see only screenshots.
               </li>
               <li>
-                <strong>Ignores passwords</strong>
-                Skips private copies from password managers and incognito windows.
+                <strong>Skips passwords</strong>
+                If a password manager or an incognito window marks a copy as private, it's never saved.
               </li>
             </ul>
           </div>
@@ -886,31 +886,31 @@
       <section class="band" id="speed" aria-labelledby="speed-title">
         <div class="spec-layout">
           <div>
-            <h2 id="speed-title">Feels like nothing is running</h2>
-            <p class="spec-note">Built to stay completely out of your way. No background bloat, no slowdown.</p>
+            <h2 id="speed-title">Size and speed</h2>
+            <p class="spec-note">It sits in the tray and uses no CPU until you copy something or press Win+V.</p>
           </div>
 
           <table class="spec-table">
             <tbody>
               <tr>
-                <th scope="row">Download size</th>
-                <td>0.56 MB — smaller than a phone photo</td>
+                <th scope="row">Download</th>
+                <td>0.56 MB, smaller than one phone photo</td>
               </tr>
               <tr>
-                <th scope="row">Background CPU</th>
-                <td>0% while waiting</td>
+                <th scope="row">CPU while waiting</th>
+                <td>0%</td>
               </tr>
               <tr>
-                <th scope="row">Memory used</th>
-                <td>Almost none (~0.1 MB active)</td>
+                <th scope="row">Memory while waiting</th>
+                <td>About 0.1 MB</td>
               </tr>
               <tr>
-                <th scope="row">Opens in</th>
+                <th scope="row">Opening the panel</th>
                 <td>Under 0.02 seconds</td>
               </tr>
               <tr>
-                <th scope="row">Search speed</th>
-                <td>Instant, even with 100,000 copies</td>
+                <th scope="row">Search with 100,000 clips</th>
+                <td>Under 0.01 seconds per key</td>
               </tr>
             </tbody>
           </table>
@@ -923,13 +923,13 @@
             <h2 id="install-title">How to install</h2>
             <ol class="steps">
               <li>
-                Download and open <strong>BetterClipboard.exe</strong>. If Windows asks to confirm, click <strong>More info</strong>, then <strong>Run anyway</strong>.
+                Download and open <strong>BetterClipboard.exe</strong>. If Windows says it doesn't know the publisher, click <strong>More info</strong>, then <strong>Run anyway</strong>.
               </li>
               <li>
-                Choose where to keep your history and leave <strong>Open with Win+V</strong> checked to replace the built-in Windows panel.
+                Pick a folder for your history. Leave <strong>Open with Win+V</strong> ticked if you want it to replace the Windows clipboard.
               </li>
               <li>
-                Click <strong>Finish setup</strong>. You can uninstall it anytime from <strong>Windows Settings &gt; Apps</strong>.
+                Click <strong>Finish setup</strong>. To remove it later, go to <strong>Settings &gt; Apps</strong> and uninstall it like any other app.
               </li>
             </ol>
           </div>
@@ -940,19 +940,23 @@
               <tbody>
                 <tr>
                   <td><kbd class="inline">Win</kbd> <kbd class="inline">V</kbd></td>
-                  <td>Open your clipboard</td>
+                  <td>Open your clipboard history</td>
                 </tr>
                 <tr>
-                  <td><kbd class="inline">Enter</kbd> / <kbd class="inline">Shift</kbd> <kbd class="inline">Enter</kbd></td>
-                  <td>Paste / paste as plain text</td>
+                  <td><kbd class="inline">Enter</kbd></td>
+                  <td>Paste</td>
+                </tr>
+                <tr>
+                  <td><kbd class="inline">Shift</kbd> <kbd class="inline">Enter</kbd></td>
+                  <td>Paste without formatting</td>
                 </tr>
                 <tr>
                   <td><kbd class="inline">Tab</kbd></td>
-                  <td>Show or hide the side preview</td>
+                  <td>Show or hide the preview</td>
                 </tr>
                 <tr>
                   <td><kbd class="inline">Ctrl</kbd> <kbd class="inline">P</kbd></td>
-                  <td>Pin to the top</td>
+                  <td>Pin or unpin</td>
                 </tr>
                 <tr>
                   <td><kbd class="inline">Ctrl</kbd> <kbd class="inline">D</kbd></td>
@@ -961,19 +965,20 @@
               </tbody>
             </table>
             <p class="filter-note">
-              Type <code>/image</code>, <code>/file</code>, <code>/text</code> or <code>/pinned</code> to filter. Right-click the tray icon to pause or clear history.
+              Start a search with <code>/image</code>, <code>/file</code>, <code>/text</code> or <code>/pinned</code> to see only that kind. Right-click the tray icon to pause saving or clear your history.
             </p>
           </div>
         </div>
       </section>
 
       <section class="band" id="faq" aria-labelledby="faq-title">
-        <h2 id="faq-title">FAQ &amp; technical details</h2>
+        <h2 id="faq-title">Questions and technical details</h2>
         <div class="faq-list">
           <details class="faq-item">
-            <summary>Why does Windows show a warning when I open it?</summary>
+            <summary>Why does Windows warn me when I open it?</summary>
             <div class="faq-body">
-              <p>BetterClipboard is a free indie app and isn't code-signed yet, so Windows SmartScreen may show an "unknown publisher" prompt the first time. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+              <p>The app isn't code-signed yet, so Windows SmartScreen doesn't know who made it and says the publisher is unknown the first time you run it. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+              <p>If you want to check that your download is the published file, its SHA-256 hash should match this one.</p>
               <div class="checksum-box">
                 <div class="checksum-row">
                   <span class="checksum-label">BetterClipboard.exe · SHA-256</span>
@@ -988,30 +993,36 @@
           <details class="faq-item">
             <summary>How is it so small and fast?</summary>
             <div class="faq-body">
-              <p>It is written in Rust directly on Windows' native APIs (Win32, Direct2D, DirectWrite and WIC) with no web view and no UI framework. Measured on the release build: 0.56 MB single executable, 0% idle CPU, ~0.1 MB active memory (&lt; 5 MB reserved), 9–14 ms panel open, 1–8 ms search across 100,000 clips, and ~15 ms startup.</p>
+              <p>It's written in Rust and draws its window with Windows' own APIs: Win32, Direct2D, DirectWrite and WIC. There's no web view or UI framework bundled inside.</p>
+              <p>Numbers from the release build: one 0.56 MB file, 0% CPU while waiting, about 0.1 MB of memory in use with under 5 MB reserved, 9 to 14 ms to open the panel, 1 to 8 ms per key press when searching 100,000 clips, and about 15 ms to start with Windows.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>What happens to the built-in Windows clipboard?</summary>
             <div class="faq-body">
-              <p>Leaving <strong>Open with Win+V</strong> checked turns off Windows' built-in clipboard history and restarts the taskbar once (save any open File Explorer windows first). Untick it to keep Windows' panel and open BetterClipboard with <kbd class="inline">Win</kbd> <kbd class="inline">Alt</kbd> <kbd class="inline">V</kbd> instead. Uninstalling restores Windows' original setting and asks whether to keep your saved clips.</p>
+              <p>With <strong>Open with Win+V</strong> ticked, setup turns off the clipboard history built into Windows, which may empty it. It also restarts the taskbar once, so save anything open in File Explorer first.</p>
+              <p>Untick it if you'd rather keep the Windows panel. You then open BetterClipboard with <kbd class="inline">Win</kbd> <kbd class="inline">Alt</kbd> <kbd class="inline">V</kbd> instead.</p>
+              <p>Uninstalling turns the Windows clipboard history back on and asks whether you want to keep your saved clips.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>Where is my history stored? Is it private?</summary>
             <div class="faq-body">
-              <p>Everything stays on your PC in the folder you choose — nothing is ever uploaded. History files are not encrypted, so setup warns you if you pick a cloud-synced, network, USB, or shared folder. Copies marked private by password managers or incognito windows are skipped.</p>
+              <p>Your clips stay on your PC, in the folder you picked during setup. Nothing is uploaded.</p>
+              <p>The history isn't encrypted, so anyone who can open that folder can read it. Setup warns you if the folder syncs to the cloud, sits on a network or USB drive, or can be read by other people on the PC.</p>
+              <p>Copies that a password manager or an incognito window marks as private are never saved.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary>Are there any limits or known quirks?</summary>
             <div class="faq-body">
-              <p><strong>Admin windows:</strong> Windows blocks normal apps from auto-pasting into apps running as Administrator. BetterClipboard still puts the item on your clipboard so you can press <kbd class="inline">Ctrl</kbd> <kbd class="inline">V</kbd>.</p>
-              <p><strong>Storage limits:</strong> Single copies over 64 MB are skipped. Unpinned screenshots are capped at 1 GB total (oldest removed first). Text is kept until you delete it.</p>
-              <p><strong>Accessibility &amp; shortcuts:</strong> Screen readers currently work in the search box but not the clip list yet. <code>Win+Shift+V</code> is disabled while BetterClipboard owns <code>Win+V</code>.</p>
+              <p><strong>Admin windows.</strong> Windows doesn't let a normal app paste into a window running as administrator. The clip still goes on your clipboard, so press <kbd class="inline">Ctrl</kbd> <kbd class="inline">V</kbd> yourself.</p>
+              <p><strong>Size limits.</strong> A single copy over 64 MB is skipped. Unpinned screenshots can use up to 1 GB in total, and the oldest ones go first. Text stays until you delete it.</p>
+              <p><strong>Screen readers.</strong> The search box works with them. The list of clips doesn't yet.</p>
+              <p><strong>Win+Shift+V.</strong> This shortcut is turned off while BetterClipboard has <code>Win+V</code>.</p>
             </div>
           </details>
         </div>
