@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BetterClipboard mockups</title>
+<!-- Throwaway prototype for choosing the look. Not app code. -->
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark}
+body{margin:0;font-family:"Segoe UI Variable Text","Segoe UI",sans-serif;color:var(--foreground,CanvasText)}
+button,input{font:inherit;color:inherit}
+.ico{font-family:"Segoe Fluent Icons","Segoe MDL2 Assets";font-style:normal;font-weight:400;font-size:16px;line-height:1;display:inline-block}
+
+/* controls around the mockup */
+.bar{display:flex;flex-wrap:wrap;gap:8px 20px;padding:0 0 12px;align-items:center}
+.seg{display:flex;gap:2px;border:1px solid var(--border,#8885);border-radius:6px;padding:2px}
+.seg button{border:0;background:none;padding:5px 11px;border-radius:4px;font-size:13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--foreground,CanvasText);color:var(--background,Canvas)}
+.seg button:focus-visible{outline:2px solid var(--ring,Highlight);outline-offset:1px}
+
+/* Windows 11 theme values */
+.stage{--accent:#EC968E;--on-accent:#000;--panel:#2C2C2C;--layer:#242424;--stroke:#ffffff1a;--edge:#00000066;--fill:#ffffff0f;--hover:#ffffff0f;--sel:#ffffff17;
+ --t1:#fff;--t2:#ffffffc9;--t3:#ffffff99;--desk:#3b4a4f;--win:#202020;--task:#1c1f21;--mark:#EC968E;--danger:#ff99a4;--shadow:0 8px 16px #00000042,0 24px 48px #0000004d;
+ position:relative;height:640px;overflow:hidden;border-radius:8px;background:var(--desk);color:var(--t1);font-size:14px;line-height:20px;user-select:none;color-scheme:dark}
+.stage.light{--accent:#BB2D2D;--on-accent:#fff;--panel:#F9F9F9;--layer:#fff;--stroke:#00000014;--edge:#00000026;--fill:#ffffffb3;--hover:#0000000a;--sel:#00000012;
+ --t1:#000000e4;--t2:#0000009e;--t3:#00000099;--desk:#b9c8ca;--win:#fff;--task:#e9eeef;--mark:#BB2D2D;--danger:#c42b1c;--shadow:0 8px 16px #00000024,0 24px 48px #0000002e;color-scheme:light}
+.stage ::selection{background:#D24444;color:#fff}
+.stage button{cursor:default}
+.stage :focus-visible{outline:2px solid var(--t1);outline-offset:1px}
+
+.notes{position:absolute;inset:16px 16px 64px;background:var(--win);border-radius:8px;border:1px solid var(--edge);overflow:hidden}
+.notes header{height:32px;padding:6px 12px;font-size:12px;color:var(--t2);border-bottom:1px solid var(--stroke)}
+.doc{padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--t2)}
+.doc img{height:56px;vertical-align:bottom;border-radius:2px}
+.caret{display:inline-block;width:1px;height:18px;background:var(--t1);vertical-align:text-bottom}
+.closed .caret{animation:blink 1.06s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.closed .caret{animation:none}}
+
+.task{position:absolute;inset:auto 0 0;height:48px;background:var(--task);display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:0 12px;font-size:12px;line-height:16px;text-align:right}
+.tray{width:32px;height:36px;border:0;border-radius:4px;background:none;position:relative;display:grid;place-items:center}
+.tray:hover,.tray[aria-expanded=true]{background:var(--hover)}
+.tray.paused .main{opacity:.45}
+.tray .badge{position:absolute;right:3px;bottom:5px;font-size:10px;background:var(--task);color:var(--accent);padding:1px;border-radius:2px}
+.clock{padding-left:8px}
+
+.menu,.panel,.setup,.confirm{position:absolute;background:var(--panel);border:1px solid var(--edge);border-radius:8px;box-shadow:var(--shadow),inset 0 0 0 1px var(--stroke)}
+.menu{right:64px;bottom:54px;width:244px;padding:4px;z-index:5}
+.menu button{display:flex;gap:12px;align-items:center;width:100%;height:32px;padding:0 11px;border:0;border-radius:4px;background:none;text-align:left}
+.menu button:hover{background:var(--hover)}
+.menu hr{border:0;border-top:1px solid var(--stroke);margin:4px -4px}
+
+.panel{left:24px;top:118px;display:flex;flex-direction:column;overflow:hidden;z-index:3}
+.search{display:flex;align-items:center;gap:8px;flex:none}
+.search input{flex:1;min-width:0;border:0;background:none;outline:0!important;padding:0;caret-color:var(--accent);user-select:text}
+.search input::placeholder{color:var(--t3);opacity:1}
+.search .x{border:0;background:none;width:24px;height:24px;border-radius:4px;display:grid;place-items:center;color:var(--t2)}
+.search .x:hover{background:var(--hover)}
+.search .x .ico{font-size:10px}
+.list{flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--t3) transparent;min-height:0}
+.row{position:relative;border-radius:4px}
+.row:hover{background:var(--hover)}
+.row[aria-selected=true]{background:var(--sel)}
+.time{color:var(--t3);font-size:12px;line-height:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+mark{background:none;color:var(--mark);font-weight:600}
+.sub{color:var(--t3);font-size:12px;line-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.split{height:1px;background:var(--stroke);margin:4px 8px}
+.act{border:0;background:none;width:28px;height:28px;border-radius:4px;display:grid;place-items:center;color:var(--t2)}
+.act:hover{background:var(--sel);color:var(--t1)}
+.act .ico{font-size:14px}
+.none{padding:32px 24px;text-align:center;color:var(--t2);margin:auto}
+.none b{display:block;color:var(--t1);font-weight:600;margin-bottom:4px}
+.none .fix{margin-top:16px}
+.none .btn.main{color:var(--on-accent)}
+.one{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pause{display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:12px;line-height:20px;color:var(--t2);border-top:1px solid var(--stroke);flex:none}
+.pause button{margin-left:auto;border:0;background:none;color:var(--accent);padding:0 4px;border-radius:4px}
+.pause button:hover{text-decoration:underline}
+
+/* List */
+.v-list{width:360px;height:456px}
+.v-list .search{margin:12px 12px 8px;height:32px;padding:0 4px 0 10px;background:var(--fill);border:1px solid var(--stroke);border-bottom:2px solid var(--accent);border-radius:4px}
+.v-list .search>.ico{color:var(--t2);font-size:14px}
+.v-list .list{padding:0 4px 4px 8px}
+.v-list .row{display:grid;grid-template-columns:1fr auto;gap:12px;padding:8px 8px 8px 12px;margin-bottom:2px}
+.v-list .row[aria-selected=true]::before{content:"";position:absolute;left:0;top:50%;height:16px;margin-top:-8px;width:3px;border-radius:2px;background:var(--accent)}
+.v-list .txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.v-list .side{width:62px;text-align:right;position:relative}
+.v-list .side .acts{display:none;position:absolute;right:-2px;top:-4px}
+.v-list .row:hover .acts,.v-list .row[aria-selected=true] .acts{display:flex}
+.v-list .row:hover .time,.v-list .row[aria-selected=true] .time{visibility:hidden}
+.v-list .img{display:flex;gap:12px;align-items:center}
+.v-list .img img{height:72px;border-radius:3px;display:block}
+.v-list .file{display:flex;gap:12px;align-items:center;min-width:0}
+.v-list .file>div{min-width:0}
+.pinmark{font-size:12px!important;color:var(--accent);margin-right:4px;vertical-align:-1px}
+
+/* Preview */
+.v-preview{width:648px;height:408px}
+.v-preview .search{height:44px;padding:0 10px 0 16px;border-bottom:1px solid var(--stroke)}
+.v-preview .search>.ico{color:var(--t2);font-size:14px}
+.v-preview .cols{flex:1;display:grid;grid-template-columns:264px 1fr;min-height:0}
+.v-preview .list{padding:4px}
+.v-preview .row{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px}
+.v-preview .row[aria-selected=true]{background:var(--accent);color:var(--on-accent)}
+.v-preview .row[aria-selected=true] :is(mark,.pinmark,.time,.kind){color:inherit}
+.v-preview .row[aria-selected=true] mark{text-decoration:underline;text-underline-offset:3px}
+.v-preview .row .one{flex:1}
+.v-preview .row img{height:22px;width:34px;object-fit:cover;border-radius:2px;flex:none}
+.v-preview .kind{color:var(--t2);font-size:14px}
+.v-preview .pinmark{margin:0}
+.pane{background:var(--layer);border-left:1px solid var(--stroke);display:flex;flex-direction:column;min-width:0;min-height:0}
+.pane .full{flex:1;overflow:auto;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:thin;scrollbar-color:var(--t3) transparent;user-select:text;min-height:0}
+.pane .full.pic{display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
+.pane .full.pic img{max-width:100%;max-height:100%;border-radius:3px;display:block}
+.pane table{border-collapse:collapse;white-space:normal}
+.pane td{border:1px solid var(--stroke);padding:3px 10px}
+.pane td+td{text-align:right;font-variant-numeric:tabular-nums}
+.pane .meta{padding:0 16px;color:var(--t3);font-size:12px;line-height:28px}
+.pane .foot{display:flex;gap:8px;padding:0 12px 12px 16px;align-items:center}
+.btn{height:32px;padding:0 12px;border-radius:4px;border:1px solid var(--stroke);background:var(--fill);white-space:nowrap}
+.btn:hover{background:var(--sel)}
+.btn.main{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.btn.main:hover{opacity:.9}
+.pane .foot .act{width:32px;height:32px}
+.pane .foot .gap{flex:1}
+
+/* Timeline */
+.v-time{width:424px;height:456px}
+.v-time .search{padding:14px 12px 12px 72px}
+.v-time .search input{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-size:20px;line-height:28px;height:28px}
+.v-time .list{padding:0 4px 8px}
+.v-time .row{display:grid;grid-template-columns:56px 1fr;column-gap:12px;min-height:30px;padding:5px 12px 5px 0;align-items:start}
+.v-time .row .time{text-align:right}
+.v-time .row .pinmark{margin:0;vertical-align:-2px}
+.v-time .row img{display:block}
+.v-time .mini{display:flex;gap:10px;align-items:center;color:var(--t2);min-width:0}
+.v-time .mini img{height:20px;border-radius:2px}
+.v-time .mini .one:first-child{color:var(--t1)}
+.v-time .mini .sub{flex:none}
+.v-time .row[aria-selected=true]{padding-top:9px;padding-bottom:7px;margin:3px 0}
+.v-time .row[aria-selected=true] .time{color:var(--accent)}
+.v-time .big{white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.v-time .row .hero{max-width:100%;max-height:176px;border-radius:3px}
+.v-time .links{display:flex;gap:2px;margin:6px 0 0 -8px}
+.v-time .links button{border:0;background:none;border-radius:4px;padding:2px 8px;font-size:12px;line-height:20px;color:var(--t2)}
+.v-time .links button:hover{background:var(--sel);color:var(--t1)}
+.v-time .split{margin:5px 12px 5px 68px}
+
+/* First launch and confirm */
+.setup{left:50%;top:44px;width:440px;margin-left:-220px;padding:24px;z-index:4}
+.setup h1,.confirm h1{font:600 20px/28px "Segoe UI Variable Display","Segoe UI",sans-serif;margin:0 0 16px;text-wrap:balance}
+.opt{display:grid;grid-template-columns:20px 1fr;gap:0 12px;margin-bottom:14px}
+.opt input{appearance:none;width:20px;height:20px;margin:0;border:1px solid var(--t3);border-radius:4px;display:grid;place-items:center;background:var(--fill)}
+.opt input:checked{background:var(--accent);border-color:var(--accent)}
+.opt input:checked::before{content:"\E73E";font:12px "Segoe Fluent Icons","Segoe MDL2 Assets";color:var(--on-accent)}
+.opt small,.setup p{display:block;margin:0;color:var(--t2);font-size:12px;line-height:16px}
+.folder{border-top:1px solid var(--stroke);padding-top:14px;margin-bottom:16px}
+.folder .pick{display:flex;gap:8px;margin:6px 0 8px}
+.folder .path{flex:1;min-width:0;height:32px;line-height:30px;padding:0 10px;border:1px solid var(--stroke);border-radius:4px;background:var(--fill)}
+.setup .folder .warn{color:var(--danger)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;border-top:1px solid var(--stroke);padding:14px 0 20px;font-size:12px;line-height:18px;color:var(--t2)}
+.keys b{font-weight:600;color:var(--t1)}
+.setup .end,.confirm .end{display:flex;justify-content:flex-end;gap:8px}
+.veil{position:absolute;inset:0;z-index:6}
+.confirm{left:50%;top:180px;width:340px;margin-left:-170px;padding:20px 24px}
+.confirm h1{margin-bottom:6px}
+.confirm p{margin:0 0 20px;color:var(--t2)}
+@media(max-width:700px){.panel{left:8px;max-width:calc(100% - 16px)}.setup{left:8px;right:8px;width:auto;margin:0}.v-preview .cols{grid-template-columns:44% 1fr}.pane .foot{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="seg" data-k="v" role="group" aria-label="Version"><button data-x="list">List</button><button data-x="preview">Preview</button><button data-x="time">Timeline</button></div>
+  <div class="seg" data-k="mode" role="group" aria-label="Mode"><button data-x="dark">Dark</button><button data-x="light">Light</button></div>
+  <div class="seg" data-k="screen" role="group" aria-label="Screen"><button data-x="clips">Panel</button><button data-x="empty">Empty</button><button data-x="missing">Folder missing</button><button data-x="setup">First launch</button></div>
+  <div class="seg"><button id="open">Press Win+V</button></div>
+</div>
+<div class="stage" id="stage"></div>
+
+<script>
+const S=Object.assign({v:'list',mode:'dark',screen:'clips',open:true,q:'',sel:0,menu:false,paused:false,confirm:false,risky:false},window.INIT||{});
+const svg=(w,h,b)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Segoe UI">${b}</svg>`);
+const R=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" rx="${r}"/>`;
+const T=(x,y,s,f,t,o='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" ${o}>${t}</text>`;
+const pics={
+ err:svg(640,360,R(0,0,640,360,'#5b7c8d')+R(110,80,420,200,'#fff',8)+T(134,118,20,'#111','Can’t open this file')+T(134,152,15,'#444','report-final.xlsx is open in another program.')+T(134,176,15,'#444','Close it there, then try again.')+R(310,226,96,34,'#f0f0f0',4)+T(336,248,14,'#111','Cancel')+R(414,226,96,34,'#0067c0',4)+T(436,248,14,'#fff','Try again')),
+ code:svg(640,360,R(0,0,640,360,'#1f1f1f')+R(0,0,150,360,'#181818')+['src','main.rs','store.rs','Cargo.toml','README.md'].map((t,i)=>T(18,38+i*26,14,i==1?'#fff':'#999',t)).join('')+'<g font-family="Consolas">'+[['#c586c0','fn main() {',0],['#9cdcfe','let path = env::args().nth(1);',1],['#dcdcaa','let text = fs::read(path)?;',1],['#6a9955','// skip the byte order mark',1],['#9cdcfe','let text = text.strip_prefix(BOM);',1],['#dcdcaa','println!("{} lines", count(text));',1],['#c586c0','}',0]].map(([c,t,i],n)=>T(176+i*24,46+n*30,17,c,t)).join('')+'</g>'),
+ map:svg(480,360,R(0,0,480,360,'#e8ebe4')+'<path d="M0 250Q120 200 230 260T480 220V360H0Z" fill="#a9cfe0"/><g fill="none" stroke="#fff" stroke-width="13"><path d="M-10 90L490 40M90-10L150 260M300-10L340 250M-10 180L490 140"/></g>'+R(170,75,110,58,'#bfdcae',4)+'<path d="M104 60L128 170L322 153L312 62" fill="none" stroke="#2468d8" stroke-width="7" stroke-linejoin="round"/><circle cx="104" cy="60" r="9" fill="#fff" stroke="#2468d8" stroke-width="5"/><path d="M312 64c-9-15-16-20-16-31a16 16 0 0 1 32 0c0 11-7 16-16 31Z" fill="#d23c32"/>'),
+ sheet:svg(640,300,R(0,0,640,300,'#fff')+R(0,0,640,34,'#e6f0ea')+[1,2,3,4,5,6,7].map(i=>R(0,34+i*36,640,1,'#d5d5d5')).join('')+[200,320,440].map(x=>R(x,0,1,300,'#d5d5d5')).join('')+[['Month','Rent','Food','Travel'],['August','14,000','6,250','1,900'],['September','14,000','5,880','2,340'],['October','14,000','7,120','1,150'],['November','14,500','6,430','3,600']].map((r,i)=>r.map((t,j)=>T([14,214,334,454][j],i?22+i*36:24,15,'#222',t,i?'':'font-weight="600"')).join('')).join(''))};
+const seed=()=>[
+ {t:'text',x:'Flat 4B, House 27, Road 11\nCall when you reach the gate, the bell is broken',a:'12 Nov',p:1},
+ {t:'text',x:'git log --oneline --graph --all',a:'3 Dec',p:1},
+ {t:'text',x:'https://github.com/rust-lang/rust/issues/71331',a:'now'},
+ {t:'image',i:'err',d:'1920 × 1080',s:'214 KB',a:'2 min'},
+ {t:'text',x:'The file is open somewhere else, so saving fails without telling you. Close Excel first, then run the export again and check that the row count matches. If it still fails, send me the log from today and I will look tonight.',a:'6 min',f:1},
+ {t:'text',x:'cargo build --release',a:'11 min'},
+ {t:'files',n:['report-final.xlsx'],dir:'D:\\Work\\December',a:'24 min'},
+ {t:'image',i:'code',d:'1280 × 720',s:'96 KB',a:'31 min'},
+ {t:'text',x:'Month\tRent\tFood\nSeptember\t14,000\t5,880\nOctober\t14,000\t7,120\nNovember\t14,500\t6,430',a:'1 h',f:1,tab:1},
+ {t:'text',x:'fn strip_bom(text: &str) -> &str {\n    text.strip_prefix(\'\\u{feff}\').unwrap_or(text)\n}',a:'1 h'},
+ {t:'text',x:'#D24444',a:'2 h'},
+ {t:'files',n:['intro.mp4','voiceover.wav','thumbnail.png'],dir:'D:\\Videos\\Edit',a:'3 h'},
+ {t:'text',x:'Are we still on for Friday? I can bring the drive with the photos',a:'5 h'},
+ {t:'image',i:'map',d:'960 × 720',s:'388 KB',a:'Tue'},
+ {t:'text',x:'March 2026 invoice, paid by bank transfer',a:'Tue'},
+ {t:'text',x:'ffmpeg -i intro.mp4 -vf scale=1080:-2 -crf 20 out.mp4',a:'Mon'},
+ {t:'text',x:'https://learn.microsoft.com/windows/win32/dataxchg/clipboard',a:'Mon'},
+ {t:'text',x:'thread \'main\' panicked at src/store.rs:88:14:\nindex out of bounds: the len is 3 but the index is 3',a:'19 Dec'},
+ {t:'image',i:'sheet',d:'1024 × 480',s:'71 KB',a:'19 Dec'},
+ {t:'text',x:'2 cups rice, 1 onion, 4 eggs, green chillies, coriander',a:'18 Dec'},
+ {t:'text',x:'SELECT name, total FROM invoices WHERE paid = 0 ORDER BY total DESC;',a:'16 Dec'},
+ {t:'text',x:'Your booking is confirmed. Seats F11 and F12, doors open at 6:30 pm',a:'14 Dec'},
+ {t:'text',x:'winget install Git.Git',a:'9 Dec'},
+ {t:'text',x:'The quieter version is better. Keep the second take and cut the first four seconds.',a:'2 Dec'}
+].map((c,i)=>({...c,id:i,o:-i}));
+let clips=seed(),doc='Shopping list for the weekend\nAsk about the spare monitor\n',pasted='';
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const I=(c,k='')=>`<i class="ico ${k}" aria-hidden="true">&#x${c};</i>`;
+const body=c=>c.t=='text'?c.x:c.t=='files'?c.n.join(', ')+' '+c.dir:'';
+
+/* search: phrase at a word start, phrase anywhere, all words, then fuzzy inside single words */
+function near(a,b){if(Math.abs(a.length-b.length)>1)return false;const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=0;j<=b.length;j++)d[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!=b[j-1]));if(i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]<=1}
+function fuzzy(tok,low){for(const m of low.matchAll(/[a-z0-9]+/g)){const w=m[0];if(w[0]!=tok[0]||tok.length<3)continue;
+  if(w.length<=tok.length*2){const r=[];let k=0;for(let i=0;i<w.length&&k<tok.length;i++)if(w[i]==tok[k]){r.push([m.index+i,1]);k++}if(k==tok.length)return r}
+  if(tok.length>3&&near(tok,w))return[[m.index,w.length]]}return null}
+function find(){
+ const q=S.q.trim().toLowerCase(),all=[...clips].sort((a,b)=>b.o-a.o);
+ if(S.screen=='empty'||S.screen=='missing')return[];
+ if(!q)return[...all.filter(c=>c.p),...all.filter(c=>!c.p)].map(c=>({c,r:[]}));
+ if(q=='image'||q=='images')return all.filter(c=>c.t=='image').map(c=>({c,r:[]}));
+ const g=[[],[],[],[]],ws=q.split(/\s+/);
+ for(const c of all){const low=body(c).toLowerCase();if(!low)continue;
+  let i=-1,at=-1;while((i=low.indexOf(q,i+1))>=0){if(at<0)at=i;if(i==0||!/[a-z0-9]/.test(low[i-1])){g[0].push({c,r:[[i,q.length]]});break}}
+  if(i>=0)continue;if(at>=0){g[1].push({c,r:[[at,q.length]]});continue}
+  const p=ws.map(w=>[low.indexOf(w),w.length]);if(p.every(x=>x[0]>=0)){g[2].push({c,r:p});continue}
+  const f=ws.map(w=>{const n=low.indexOf(w);return n>=0?[[n,w.length]]:fuzzy(w,low)});if(f.every(Boolean))g[3].push({c,r:f.flat()})}
+ const sure=[...g[0],...g[1],...g[2]],room={list:7,preview:11,time:13}[S.v];
+ return sure.length<room?[...sure,...g[3]]:sure}
+function hi(t,r,from=0){r=[...r].sort((a,b)=>a[0]-b[0]);let o='',k=0;let s=r.length&&from?Math.max(0,r[0][0]-from):0;if(s){const w=t.slice(s,r[0][0]).search(/\s\S*$|\s/);s=w<0?s:s+t.slice(s).search(/\s/)+1}k=s;if(s)o='…';
+ for(const[a,n]of r){if(a<k)continue;o+=esc(t.slice(k,a))+'<mark>'+esc(t.slice(a,a+n))+'</mark>';k=a+n}return o+esc(t.slice(k,k+600))}
+const fname=(h,f)=>hi(h.c.n.join(', '),h.r.filter(x=>x[0]+x[1]<=h.c.n.join(', ').length),f);
+const pin=c=>c.p?I('E840','pinmark'):'';
+const pl=c=>c.p?'Unpin':'Pin';
+const acts=c=>`<button class="act" data-do="pin" title="${pl(c)} (Ctrl+P)" aria-label="${pl(c)}">${I(c.p?'E77A':'E718')}</button><button class="act" data-do="del" title="Delete (Ctrl+D)" aria-label="Delete">${I('E74D')}</button>`;
+const one=h=>hi(h.c.x,h.r,14);
+
+const rows={
+ list(h){const c=h.c;const m=c.t=='image'?`<div class="img"><img src="${pics[c.i]}" alt=""><span class="sub">${c.d}</span></div>`
+  :c.t=='files'?`<div class="file">${I(c.n.length>1?'E8C8':'E8A5')}<div><div class="one">${fname(h)}</div><div class="sub">${esc(c.dir)}</div></div></div>`
+  :`<div class="txt">${hi(c.x,h.r,24)}</div>`;
+  return m+`<div class="side"><span class="time">${pin(c)}${c.a}</span><div class="acts">${acts(c)}</div></div>`},
+ preview(h){const c=h.c;return(c.t=='image'?`<img src="${pics[c.i]}" alt=""><span class="one">${c.d}</span>`
+  :c.t=='files'?I(c.n.length>1?'E8C8':'E8A5','kind')+`<span class="one">${fname(h,14)}</span>`:`<span class="one">${one(h)}</span>`)+pin(c)},
+ time(h,on){const c=h.c,g=`<span class="time">${c.p?I('E840','pinmark'):c.a}</span>`;
+  if(!on)return g+(c.t=='image'?`<div class="mini"><img src="${pics[c.i]}" alt=""><span class="sub">${c.d}</span></div>`
+   :c.t=='files'?`<div class="mini"><span class="one">${fname(h,14)}</span><span class="sub">${c.n.length>1?c.n.length+' files':'file'}</span></div>`:`<div class="one">${one(h)}</div>`);
+  return g+`<div style="min-width:0">${c.t=='image'?`<img class="hero" src="${pics[c.i]}" alt="">`
+   :c.t=='files'?`<div class="big">${fname(h)}</div><div class="sub">${esc(c.dir)}</div>`:`<div class="big">${hi(c.x,h.r)}</div>`}
+   <div class="links"><button data-do="paste">Paste</button>${c.f?'<button data-do="plain">Without formatting</button>':''}<button data-do="pin">${pl(c)}</button><button data-do="del">Delete</button></div></div>`}};
+function pane(h){if(!h)return'';const c=h.c;
+ const full=c.t=='image'?`<div class="full pic"><img src="${pics[c.i]}" alt="Copied image"></div>`
+  :c.tab?`<div class="full"><table>${c.x.split('\n').map(r=>'<tr>'+r.split('\t').map(d=>`<td>${esc(d)}</td>`).join('')+'</tr>').join('')}</table></div>`
+  :`<div class="full">${c.t=='files'?c.n.map(n=>esc(c.dir+'\\'+n)).join('\n'):hi(c.x,h.r)}</div>`;
+ const kind=c.t=='image'?`Image, ${c.d}, ${c.s}`:c.t=='files'?(c.n.length>1?c.n.length+' files':'File'):`${c.f?'Formatted text':'Text'}, ${c.x.length} characters`;
+ const when=c.a=='now'?'copied just now':/min|h$/.test(c.a)?`copied ${c.a} ago`:`copied ${c.a}`;
+ return full+`<div class="meta">${kind}, ${when}</div><div class="foot"><button class="btn main" data-do="paste">Paste</button>${c.f?'<button class="btn" data-do="plain">Without formatting</button>':''}<span class="gap"></span>${acts(c)}</div>`}
+
+const home=()=>{const n=clips.filter(c=>c.p).length;S.sel=S.q.trim()||n==clips.length?0:n};
+function listHTML(hits){
+ if(S.screen=='missing')return`<div class="none"><b>Your history folder can’t be found</b>D:\\Clipboard isn’t available. Plug the drive back in, or choose where the folder is now. New copies aren’t being saved.<div class="fix"><button class="btn main" data-do="found">Choose folder</button></div></div>`;
+ if(!hits.length)return S.q.trim()?`<div class="none"><b>No clips match “${esc(S.q.trim())}”</b>Try fewer letters, or type image to see screenshots.</div>`
+  :`<div class="none"><b>Nothing here yet</b>Copy some text or take a screenshot with Win+Shift+S.</div>`;
+ const pins=S.q.trim()?0:hits.filter(h=>h.c.p).length;
+ return hits.map((h,i)=>`<div class="row" role="option" id="r${i}" data-i="${i}" aria-selected="${i==S.sel}">${rows[S.v](h,i==S.sel)}</div>`+(pins&&i==pins-1&&hits.length>pins?'<div class="split"></div>':'')).join('')}
+const stage=document.getElementById('stage');let hits=[];
+function panelHTML(){const l=`<div class="list" role="listbox" aria-label="Clips">${listHTML(hits)}</div>`;
+ return`<div class="panel v-${S.v}"><div class="search">${S.v=='time'?'':I('E721')}<input id="q" value="${esc(S.q).replace(/"/g,'&quot;')}" placeholder="Search" aria-label="Search clips" spellcheck="false" autocomplete="off">${S.q?`<button class="x" data-do="wipe" aria-label="Clear search">${I('E711')}</button>`:''}</div>`
+ +(S.v=='preview'?(hits.length?`<div class="cols">${l}<div class="pane">${pane(hits[S.sel])}</div></div>`:l):l)
+ +(S.paused?`<div class="pause">${I('E769')}Paused. New copies aren’t saved.<button data-do="pause">Resume</button></div>`:'')+`</div>`}
+function setupHTML(){return`<div class="setup"><h1>Set up BetterClipboard</h1>
+ <label class="opt"><input type="checkbox" checked><span>Open with Win+V<small>Turns off the Windows clipboard history. The taskbar may restart once.</small></span></label>
+ <label class="opt"><input type="checkbox" checked><span>Start with Windows<small>Copies are only saved while the app is running.</small></span></label>
+ <div class="folder">Save history in<div class="pick"><div class="path one">${S.risky?'C:\\Users\\You\\OneDrive\\Clipboard':'C:\\Users\\You\\AppData\\Local\\BetterClipboard'}</div><button class="btn" data-do="folder">Change</button></div>
+ ${S.risky?'<p class="warn">This folder syncs to OneDrive, so everything you copy would be uploaded. Pick a folder that stays on this PC.</p>':'<p>Anyone who can open this folder can read your history.</p>'}</div>
+ <div class="keys"><b>Enter</b><span>Paste the selected clip</span><b>Shift+Enter</b><span>Paste without formatting</span><b>Ctrl+P</b><span>Pin or unpin</span><b>Ctrl+D</b><span>Delete</span></div>
+ <div class="end"><button class="btn main" data-do="done">Finish setup</button></div></div>`}
+function draw(focus){
+ hits=find();S.sel=Math.max(0,Math.min(S.sel,hits.length-1));
+ const old=stage.querySelector('.list'),top=old?old.scrollTop:0,cur=document.getElementById('q'),pos=cur?cur.selectionStart:null;
+ const up=S.open&&S.screen!='setup',free=clips.filter(c=>!c.p).length,pins=clips.length-free;
+ stage.className='stage '+S.mode+(up?'':' closed');
+ stage.innerHTML=`<div class="notes"><header>Untitled - Notepad</header><div class="doc">${esc(doc)}${pasted}<span class="caret"></span></div></div>
+ ${S.screen=='setup'?setupHTML():up?panelHTML():''}
+ ${S.menu?`<div class="menu" role="menu"><button data-do="pause">${I(S.paused?'E768':'E769')}${S.paused?'Resume saving':'Pause saving'}</button><button data-do="ask">${I('E74D')}Clear everything</button><hr><button data-do="shut">${I('E8B7')}Move history folder</button><button data-do="shut">${I('E738')}Uninstall</button><button data-do="shut">${I('E711')}Quit</button></div>`:''}
+ ${S.confirm?`<div class="veil"><div class="confirm" role="alertdialog"><h1>Delete ${free} clips?</h1><p>Your ${pins} pinned clips stay. This can’t be undone.</p><div class="end"><button class="btn" data-do="no">Cancel</button><button class="btn main" data-do="clear">Delete ${free} clips</button></div></div></div>`:''}
+ <div class="task"><button class="tray ${S.paused?'paused':''}" data-do="menu" aria-expanded="${S.menu}" aria-label="BetterClipboard${S.paused?', paused':''}" title="BetterClipboard${S.paused?' (paused)':''}">${I('E77F','main')}${S.paused?I('E769','badge'):''}</button><div class="clock">14:26<br>23/12/2026</div></div>`;
+ document.querySelectorAll('.seg[data-k] button').forEach(b=>b.setAttribute('aria-pressed',S[b.parentNode.dataset.k]==b.dataset.x));
+ const l=stage.querySelector('.list'),r=document.getElementById('r'+S.sel);if(l){l.scrollTop=top;if(focus!='mouse'&&r){const a=r.offsetTop,z=a+r.offsetHeight;if(S.sel==0)l.scrollTop=0;else{const base=l.offsetTop;if(a-base<l.scrollTop)l.scrollTop=a-base-4;else if(z-base>l.scrollTop+l.clientHeight)l.scrollTop=z-base-l.clientHeight+4}}}
+ const q=document.getElementById('q');if(q&&focus){q.focus({preventScroll:true});if(pos!=null)q.setSelectionRange(pos,pos)}}
+function paste(){const h=hits[S.sel];if(!h)return;const c=h.c;
+ pasted+=c.t=='image'?`<img src="${pics[c.i]}" alt="">\n`:esc(c.t=='files'?c.n.map(n=>c.dir+'\\'+n).join('\n'):c.x)+'\n';
+ c.o=Math.max(...clips.map(x=>x.o))+1;c.a='now';S.open=false;S.q='';home();draw()}
+const run={paste,plain:paste,
+ pin(){const c=hits[S.sel]?.c;if(!c)return;c.p=!c.p;hits=find();S.sel=hits.findIndex(h=>h.c==c);draw(1)},
+ del(){const c=hits[S.sel]?.c;if(!c)return;clips=clips.filter(x=>x!=c);draw(1)},
+ wipe(){S.q='';home();draw(1)},menu(){S.menu=!S.menu;draw()},shut(){S.menu=false;draw()},
+ pause(){S.paused=!S.paused;S.menu=false;draw()},ask(){S.menu=false;S.confirm=true;draw()},no(){S.confirm=false;draw()},
+ found(){S.screen='clips';home();draw(1)},clear(){clips=clips.filter(c=>c.p);S.confirm=false;draw()},folder(){S.risky=!S.risky;draw()},done(){S.screen='empty';S.open=true;draw(1)}};
+function open(){if(S.screen=='setup')S.screen='clips';S.open=!S.open;S.q='';home();pasted='';draw(1)}
+document.getElementById('open').onclick=open;
+document.querySelector('.bar').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const k=b.parentNode.dataset.k;S[k]=b.dataset.x;S.open=true;S.menu=S.confirm=false;if(k=='screen'){clips=seed();S.q='';pasted=''}home();draw(1)});
+stage.addEventListener('mousedown',e=>{if(e.target.closest('.panel')&&e.target.id!='q'&&!e.target.closest('.full'))e.preventDefault()});
+stage.addEventListener('click',e=>{const b=e.target.closest('[data-do]'),r=e.target.closest('.row');if(r)S.sel=+r.dataset.i;if(b)return run[b.dataset.do]();if(r)return paste();if(S.menu&&!e.target.closest('.menu')){S.menu=false;draw()}});
+stage.addEventListener('mousemove',e=>{if(S.v!='preview'||!(e.movementX||e.movementY))return;const r=e.target.closest('.row');if(r&&+r.dataset.i!=S.sel){S.sel=+r.dataset.i;draw('mouse')}});
+stage.addEventListener('input',e=>{if(e.target.id=='q'){S.q=e.target.value;home();draw(1)}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(S.confirm)return run.no();if(S.menu)return run.shut();S.open=false;return draw()}
+ if(!S.open||S.screen=='setup'||S.confirm||e.target.closest?.('.bar'))return;const k=e.key;
+ if(k=='ArrowDown'||k=='ArrowUp'){e.preventDefault();S.sel+=k=='ArrowDown'?1:-1;draw(1)}
+ else if(k=='Enter'&&(e.target.id=='q'||e.target==document.body)){e.preventDefault();paste()}
+ else if(e.ctrlKey&&k=='p'){e.preventDefault();run.pin()}
+ else if(e.ctrlKey&&k=='d'){e.preventDefault();run.del()}});
+if(!window.INIT||INIT.sel==null)home();
+draw();
+</script>
+</body>
+</html>

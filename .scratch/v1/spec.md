@@ -34,12 +34,13 @@ It is for the user and one cousin, both on Windows 11. A public release may come
 13. As a user, I want results to update on every key press with no visible delay, so that searching feels instant.
 14. As a user, I want the best match first, so that I rarely need to scroll.
 15. As a user, I want small typos and skipped letters forgiven, so that "gthb" finds "github".
-16. As a user, I want to type "image" to see only images, so that I can find a screenshot.
+16. As a user, I want to type `/image` to see only images, and plain "image" to see images first and then matching text, so that I can find a screenshot.
 17. As a user, I want to use the arrow keys and Enter, or click, to paste into the app I was using.
-18. As a user, I want Shift+Enter to paste without formatting.
+18. As a user, I want Shift+Enter or Shift+click to paste without formatting.
 19. As a user, I want Esc to close the panel without changing anything.
 20. As a user, I want a **Clip** I paste to move to the top, so that it is handy next time.
 21. As a user, I want the **Clip** placed on the clipboard when the app can't paste for me, so that I can press Ctrl+V myself.
+    - I also want to open and close a preview next to the list with one key or click, so that I can read a long **Clip** before pasting it.
 
 ### Managing
 
@@ -83,6 +84,7 @@ If memory and search speed conflict, speed wins while the panel is open and memo
 
 ### Recording
 
+- Text made only of spaces or line breaks is skipped.
 - If a copy has text, it is a text **Clip**, even when it also carries a picture (Excel cells, for example).
 - A copy is private if it carries the marker that excludes it from clipboard monitors, or the marker that sets "can include in clipboard history" to zero. The marker that only blocks cloud upload does not make it private.
 - No exception is made for browsers. Chrome writes the same markers for incognito copies and for passwords copied from its password page, so they cannot be told apart.
@@ -93,15 +95,21 @@ If memory and search speed conflict, speed wins while the panel is open and memo
 ### Search
 
 - Capitals are ignored. Results are grouped in this order, newest first within each group:
-  1. The exact phrase
-  2. All the words, in any order
-  3. Words that start with what was typed
+  1. The exact phrase, starting at the beginning of a word
+  2. The exact phrase anywhere else, such as inside a word
+  3. All the words, in any order
   4. Skipped letters or small typos
 - Group 4 matches within single words only, and appears only when the first three groups don't fill the panel.
+- The panel opens with the newest unpinned **Clip** selected, so Enter never pastes an old pin by accident.
+- A tag at the start shows one kind only: `/image`, `/file`, `/text` or `/pinned`. A search can follow it, such as `/pinned git`. The start of a tag and its plural also work.
+- Typing "image" or "images" lists all images first, then text that contains the word.
 - Without a search, **Pinned clips** come first. During a search, rank alone decides the order.
 
 ### Shortcut and pasting
 
+- Tab, or the button beside the search box, opens and closes the preview. The app remembers the choice.
+- If Win+V can't be freed, or the user leaves that box unticked, Win+Alt+V opens the panel.
+- Inside the panel, Ctrl+P pins or unpins and Ctrl+D deletes the selected **Clip**.
 - The app frees Win+V through a per-user Windows setting and turns off the built-in history. It makes the change itself, without PowerShell or admin rights. The taskbar may restart once.
 - This also turns off the Windows Win+Shift+V shortcut.
 - Reports on whether this setting works are mixed. Test it on the user's PC before building on it.
@@ -109,6 +117,7 @@ If memory and search speed conflict, speed wins while the panel is open and memo
 
 ### History folder
 
+- Setup copies the app to `Programs\BetterClipboard` in the user's local app data and lists it in the Windows installed apps.
 - The first-launch screen lets the user choose the folder.
 - The default is a BetterClipboard folder inside the user's private Windows app data folder.
 - If the chosen folder already holds a **History**, the app uses it. This covers reinstalling Windows or the app.
@@ -121,7 +130,8 @@ If memory and search speed conflict, speed wins while the panel is open and memo
 
 - A small floating panel that follows the Windows light or dark mode, with a search box on top and slim rows below. No emoji or GIF tabs.
 - A tray icon with pause, clear, move history, uninstall and quit. It shows when recording is paused, and pause lasts until the user turns it off.
-- Three clickable mockups come first, at real size, in light and dark. They cover text, images, **File references**, **Pinned clips**, search, no results, and the first-launch screen. The user approves one before any real UI code is written, and the real panel is compared with it side by side.
+- Three clickable mockups come first, at real size, in light and dark. They cover text, images, **File references**, **Pinned clips**, search, no results, an empty **History**, a missing folder, and the first-launch screen. They are in the `mockups` folder next to this spec. The user chose List and Preview combined, with an easy switch between them, and asked for the real app to be built from that.
+- The panel draws itself, so screen readers can use the search box but not the list. That has to be solved before a public release.
 
 ## Testing Decisions
 
