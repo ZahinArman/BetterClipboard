@@ -148,7 +148,7 @@ impl Dialog {
                 y += 14.0;
                 for (key, does) in [
                     ("Enter", "Paste the selected clip"),
-                    ("Shift+Enter", "Paste without formatting"),
+                    ("Shift+Enter", "Paste without formatting, stay open"),
                     ("Tab", "Show or hide the preview"),
                     ("Ctrl+P, Ctrl+D", "Pin, delete"),
                     ("/image, /file", "Search only those"),

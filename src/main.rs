@@ -57,6 +57,7 @@ const WM_DONE: u32 = WM_APP + 5;
 
 const RETRY: usize = 1;
 const LOAD_PICTURE: usize = 2;
+const COME_BACK: usize = 3;
 const HOTKEY: i32 = 1;
 
 /// Work that other threads finished. The main window picks it up.
@@ -82,6 +83,10 @@ struct PanelWindow {
     back: HWND,
     /// The picture being loaded for the preview.
     loading: Option<u32>,
+    /// A paste is on its way and the panel takes the keyboard back after it, so losing it must not close the panel.
+    staying: bool,
+    /// Clips pasted while the panel stayed open. They move to the top once it closes, so the rows don't jump around.
+    pasted: Vec<u32>,
     panel: Panel,
 }
 
@@ -445,6 +450,7 @@ unsafe extern "system" fn main_proc(hwnd: HWND, message: u32, wp: WPARAM, lp: LP
                 open_panel();
             }
         }
+        WM_CLOSE_PANEL if with(|app| app.panel.as_ref().is_some_and(|p| p.staying)) == Some(true) => {}
         WM_CLOSE_PANEL => close_panel(),
         WM_UNINSTALL => show_dialog(Page::Uninstall),
         WM_TRAY => match lp.0 as u32 & 0xFFFF {
@@ -677,7 +683,7 @@ fn open_panel() {
         with(|app| {
             app.load_history_if_needed();
             let panel = Panel::new(canvas, app.history.as_ref(), preview, app.paused);
-            app.panel = Some(PanelWindow { hwnd, edit, font, scale, anchor, work, back, loading: None, panel });
+            app.panel = Some(PanelWindow { hwnd, edit, font, scale, anchor, work, back, loading: None, staying: false, pasted: Vec::new(), panel });
             app.panel_changed();
         });
         reveal(hwnd);
@@ -696,8 +702,16 @@ fn close_panel() {
         let _ = DeleteObject(p.font.into());
         let _ = DeleteObject(EDIT.get().3.into());
     }
-    drop(p);
+    let pasted = p.pasted;
+    drop(p.panel);
     with(|app| {
+        if let Some(history) = &mut app.history {
+            for id in pasted {
+                if history.position(id).is_some() {
+                    let _ = history.touch(id, time::now());
+                }
+            }
+        }
         app.panel_closed = unsafe { GetTickCount64() };
         if let Some(Err(e)) = app.history.as_mut().map(|h| h.tidy()) {
             app.tray.tell("Deleted text is still on the disk", &system::explain(&e));
@@ -716,8 +730,12 @@ fn panel_key(message: &MSG) -> bool {
     let held = message.lParam.0 & 1 << 30 != 0;
     let handled = with(|app| {
         let p = app.panel.as_mut().filter(|p| p.edit == message.hwnd || p.hwnd == message.hwnd)?;
-        // Holding Ctrl+D must not delete one Clip after another.
-        let once = matches!(VIRTUAL_KEY(message.wParam.0 as u16), VK_D | VK_P if down(VK_CONTROL));
+        // Holding Ctrl+D must not delete one Clip after another, nor Shift+Enter paste over and over.
+        let once = match VIRTUAL_KEY(message.wParam.0 as u16) {
+            VK_D | VK_P => down(VK_CONTROL),
+            VK_RETURN => down(VK_SHIFT),
+            _ => false,
+        };
         if held && once {
             return Some(None);
         }
@@ -737,7 +755,7 @@ fn panel_key(message: &MSG) -> bool {
 fn act(next: Do) {
     match next {
         Do::Close => close_panel(),
-        Do::Paste { id, plain } => paste(id, plain),
+        Do::Paste { id, plain, stay } => paste(id, plain, stay),
         Do::Resume => pause(false),
         Do::Wipe => drop(with(|app| app.panel.as_ref().map(|p| p.edit)).flatten().map(|edit| unsafe {
             let _ = SetWindowTextW(edit, w!(""));
@@ -787,7 +805,7 @@ fn act(next: Do) {
     }
 }
 
-fn paste(id: u32, plain: bool) {
+fn paste(id: u32, plain: bool, stay: bool) {
     let put = with(|app| {
         let history = app.history.as_mut()?;
         let clip = history.clips()[history.position(id)?].clone();
@@ -820,11 +838,21 @@ fn paste(id: u32, plain: bool) {
     if put.flatten() == Some(true)
         && let Some(back) = back
     {
+        with(|app| app.panel.as_mut().map(|p| p.staying = stay));
         unsafe {
             // Only while the panel is still in front may we choose which window comes next.
             let _ = SetForegroundWindow(back);
             if GetForegroundWindow() == back {
-                press_ctrl_v();
+                press_ctrl_v(stay);
+                if stay {
+                    with(|app| {
+                        let Some(p) = &mut app.panel else { return };
+                        p.pasted.push(id);
+                        // The other app needs a moment to receive the keys before they would come here instead.
+                        SetTimer(Some(p.hwnd), COME_BACK, 120, None);
+                    });
+                    return;
+                }
             }
         }
         // Everything that has to wait for the disk comes after the paste.
@@ -835,7 +863,32 @@ fn paste(id: u32, plain: bool) {
     }
 }
 
-fn press_ctrl_v() {
+/// Gives the panel the keyboard again after a paste that keeps it open.
+fn come_back() {
+    let Some(Some((hwnd, edit, back))) = with(|app| {
+        let p = app.panel.as_mut()?;
+        Some((p.hwnd, p.edit, p.back))
+    }) else {
+        return;
+    };
+    let returned = unsafe {
+        // If the user went to another window in the meantime, leave them there.
+        GetForegroundWindow() == back && {
+            // Windows only lets the app that made the last input come to the front. This one does nothing else.
+            SendInput(&[INPUT { r#type: INPUT_MOUSE, ..Default::default() }], size_of::<INPUT>() as i32);
+            let _ = SetForegroundWindow(hwnd);
+            GetForegroundWindow() == hwnd
+        }
+    };
+    if !returned {
+        return close_panel();
+    }
+    let _ = unsafe { SetFocus(Some(edit)) };
+    with(|app| app.panel.as_mut().map(|p| p.staying = false));
+}
+
+/// `keep_shift` leaves Shift as the user holds it, so that the next Enter still counts as Shift+Enter.
+fn press_ctrl_v(keep_shift: bool) {
     let key = |key: VIRTUAL_KEY, up: bool| {
         let mut flags = if up { KEYEVENTF_KEYUP } else { KEYBD_EVENT_FLAGS(0) };
         if matches!(key, VK_RMENU | VK_LWIN | VK_RWIN) {
@@ -849,9 +902,12 @@ fn press_ctrl_v() {
     };
     // Shift is still down after Shift+Enter, and would turn this into another shortcut.
     let held = [VK_LSHIFT, VK_RSHIFT, VK_LMENU, VK_RMENU, VK_LWIN, VK_RWIN];
-    let mut keys: Vec<INPUT> =
-        held.into_iter().filter(|k| unsafe { GetAsyncKeyState(k.0 as i32) } < 0).map(|k| key(k, true)).collect();
+    let held: Vec<_> = held.into_iter().filter(|k| unsafe { GetAsyncKeyState(k.0 as i32) } < 0).collect();
+    let mut keys: Vec<INPUT> = held.iter().map(|k| key(*k, true)).collect();
     keys.extend([key(VK_CONTROL, false), key(VK_V, false), key(VK_V, true), key(VK_CONTROL, true)]);
+    if keep_shift {
+        keys.extend(held.iter().filter(|k| matches!(**k, VK_LSHIFT | VK_RSHIFT)).map(|k| key(*k, false)));
+    }
     unsafe { SendInput(&keys, size_of::<INPUT>() as i32) };
 }
 
@@ -958,6 +1014,10 @@ unsafe extern "system" fn panel_proc(hwnd: HWND, message: u32, wp: WPARAM, lp: L
                         }
                     });
                 }
+            }
+            WM_TIMER if wp.0 == COME_BACK => {
+                let _ = KillTimer(Some(hwnd), COME_BACK);
+                come_back();
             }
             WM_ACTIVATE if wp.0 & 0xFFFF == 0 => {
                 if let Ok(main) = FindWindowW(MAIN, None) {

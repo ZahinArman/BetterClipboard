@@ -36,7 +36,7 @@ It is for the user and one cousin, both on Windows 11. A public release may come
 15. As a user, I want small typos and skipped letters forgiven, so that "gthb" finds "github".
 16. As a user, I want to type `/image` to see only images, and plain "image" to see images first and then matching text, so that I can find a screenshot.
 17. As a user, I want to use the arrow keys and Enter, or click, to paste into the app I was using.
-18. As a user, I want Shift+Enter or Shift+click to paste without formatting.
+18. As a user, I want Shift+Enter or Shift+click to paste without formatting. Shift+Enter also keeps the panel open, so that I can paste several **Clips** in a row.
 19. As a user, I want Esc to close the panel without changing anything.
 20. As a user, I want a **Clip** I paste to move to the top, so that it is handy next time.
 21. As a user, I want the **Clip** placed on the clipboard when the app can't paste for me, so that I can press Ctrl+V myself.

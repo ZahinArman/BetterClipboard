@@ -53,7 +53,8 @@ pub enum Spot {
 /// What the app has to do after the panel handled some input.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Do {
-    Paste { id: u32, plain: bool },
+    /// `stay` keeps the panel open afterwards.
+    Paste { id: u32, plain: bool, stay: bool },
     Close,
     Resize,
     Wipe,
@@ -270,7 +271,7 @@ impl Panel {
             VK_PRIOR => self.select(self.selected.saturating_sub(6)),
             VK_HOME if ctrl => self.select(0),
             VK_END if ctrl => self.select(last),
-            VK_RETURN => return Some(self.clip(open).map(|c| Do::Paste { id: c.id, plain: shift })),
+            VK_RETURN => return Some(self.clip(open).map(|c| Do::Paste { id: c.id, plain: shift, stay: shift })),
             VK_P if ctrl => return Some(self.pin(history, self.selected)),
             VK_D if ctrl => return Some(self.delete(history, self.selected)),
             _ => return None,
@@ -365,9 +366,9 @@ impl Panel {
             return None;
         }
         match spot {
-            Spot::Row(i) => id(i).map(|id| Do::Paste { id, plain: shift }),
-            Spot::Paste => id(self.selected).map(|id| Do::Paste { id, plain: false }),
-            Spot::Plain => id(self.selected).map(|id| Do::Paste { id, plain: true }),
+            Spot::Row(i) => id(i).map(|id| Do::Paste { id, plain: shift, stay: false }),
+            Spot::Paste => id(self.selected).map(|id| Do::Paste { id, plain: false, stay: false }),
+            Spot::Plain => id(self.selected).map(|id| Do::Paste { id, plain: true, stay: false }),
             Spot::Pin(i) => self.pin(history, i),
             Spot::Delete(i) => self.delete(history, i),
             Spot::Toggle => {
